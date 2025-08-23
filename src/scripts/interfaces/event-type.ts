@@ -6,6 +6,7 @@ export const EventType = {
   change: 'change',
   choice: 'choice',
   search: 'search',
+  clearChoices: 'clearChoices',
   addItem: 'addItem',
   removeItem: 'removeItem',
   highlightItem: 'highlightItem',
