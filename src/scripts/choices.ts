@@ -294,6 +294,7 @@ class Choices {
     this._onKeyDown = this._onKeyDown.bind(this);
     this._onInput = this._onInput.bind(this);
     this._onClick = this._onClick.bind(this);
+    this._onContainerClick = this._onContainerClick.bind(this);
     this._onTouchMove = this._onTouchMove.bind(this);
     this._onTouchEnd = this._onTouchEnd.bind(this);
     this._onMouseDown = this._onMouseDown.bind(this);
@@ -1533,6 +1534,7 @@ class Choices {
     documentElement.addEventListener('touchend', this._onTouchEnd, true);
     outerElement.addEventListener('keydown', this._onKeyDown, true);
     outerElement.addEventListener('mousedown', this._onMouseDown, true);
+    outerElement.addEventListener('click', this._onContainerClick, true);
 
     // passive events - doesn't call `preventDefault` or `stopPropagation`
     documentElement.addEventListener('click', this._onClick, { passive: true });
@@ -1594,6 +1596,7 @@ class Choices {
     documentElement.removeEventListener('touchend', this._onTouchEnd, true);
     outerElement.removeEventListener('keydown', this._onKeyDown, true);
     outerElement.removeEventListener('mousedown', this._onMouseDown, true);
+    outerElement.removeEventListener('click', this._onContainerClick, true);
 
     documentElement.removeEventListener('click', this._onClick);
     documentElement.removeEventListener('touchmove', this._onTouchMove);
@@ -1982,6 +1985,30 @@ class Choices {
       containerOuter.removeFocusState();
       this.hideDropdown(true);
       this.unhighlightAll();
+    }
+  }
+
+  /**
+   * Handles click event on containerOuter.element
+   * Stops a wrapping <label> from focusing and clicking the hidden passed select,
+   * which would close the dropdown this click just opened
+   */
+  private _onContainerClick(event: MouseEvent): void {
+    const { target } = event;
+    if (!this._isSelectElement || !(target instanceof Element)) {
+      return;
+    }
+
+    // clicks on interactive content (links, buttons, inputs, <details>...) never activate a label, keep their default action
+    const label = target.closest('label');
+    if (
+      label &&
+      label.control === this.passedElement.element &&
+      !target.closest(
+        'a[href],area[href],audio[controls],button,details,embed,iframe,img[usemap],input,select,textarea,video[controls]',
+      )
+    ) {
+      event.preventDefault();
     }
   }
 

@@ -1336,6 +1336,24 @@
             });
           </script>
         </div>
+        <div data-test-hook="wrapped-in-label">
+          <label>Wrapped in label
+            <select
+              class="form-control"
+              name="choices-wrapped-in-label"
+              id="choices-wrapped-in-label"
+              multiple
+            >
+              <option value="Choice 1">Choice 1</option>
+              <option value="Choice 2">Choice 2</option>
+            </select>
+          </label>
+          <script>
+            document.addEventListener('DOMContentLoaded', function() {
+              new Choices('#choices-wrapped-in-label', {});
+            });
+          </script>
+        </div>
       </div>
     </div>
   </body>
