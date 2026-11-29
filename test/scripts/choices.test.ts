@@ -2220,6 +2220,63 @@ describe('choices', () => {
       });
     });
 
+    describe('_onContainerClick', () => {
+      const click = (target: Element): MouseEvent => {
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+
+        return event;
+      };
+
+      describe('when wrapped in a label', () => {
+        beforeEach(() => {
+          document.body.innerHTML = `
+          <label>Label
+            <select id="select-in-label"><option value="1">1</option></select>
+          </label>
+          `;
+          instance = new Choices('#select-in-label', { allowHTML: true });
+        });
+
+        it('prevents the label from activating the passed element', () => {
+          expect(click(instance.containerInner.element).defaultPrevented).to.equal(true);
+        });
+
+        it('does not cancel a click dispatched to the passed element', () => {
+          expect(click(instance.passedElement.element).defaultPrevented).to.equal(false);
+        });
+
+        it('does not cancel a click on a link', () => {
+          const link = document.createElement('a');
+          link.href = '#link';
+          instance.containerInner.element.appendChild(link);
+
+          expect(click(link).defaultPrevented).to.equal(false);
+        });
+
+        it('does not cancel a click on a disclosure summary', () => {
+          const details = document.createElement('details');
+          details.innerHTML = '<summary>Summary</summary>';
+          instance.containerInner.element.appendChild(details);
+
+          expect(click(details.querySelector('summary')!).defaultPrevented).to.equal(false);
+        });
+      });
+
+      describe('when not wrapped in a label', () => {
+        beforeEach(() => {
+          document.body.innerHTML = `
+          <select id="select-no-label"><option value="1">1</option></select>
+          `;
+          instance = new Choices('#select-no-label', { allowHTML: true });
+        });
+
+        it('does not cancel the click', () => {
+          expect(click(instance.containerInner.element).defaultPrevented).to.equal(false);
+        });
+      });
+    });
+
     describe('_onKeyDown', () => {
       let items;
       let hasItems;
