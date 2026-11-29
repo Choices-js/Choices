@@ -28,7 +28,8 @@ $choices-icon-cross-inverse: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjEi
 $choices-z-index: 1 !default;
 $choices-input-height: 44px !default;
 $choices-width: 100% !default;
-$choices-base-border: 1px solid !default;
+$choices-border-width: 1px !default;
+$choices-base-border: #{$choices-border-width} solid !default;
 $choices-multiple-item-margin: 3.75px !default;
 $choices-multiple-item-padding: 4px 10px !default;
 $choices-dropdown-item-padding: 10px !default;
@@ -166,7 +167,7 @@ $choices-placeholder-opacity: 0.5 !default;
     display: inline-block;
     margin: 0 calc(var(--choices-button-offset, #{$choices-button-offset}) * -0.5) 0 var(--choices-button-offset, #{$choices-button-offset});
     padding-left: calc(var(--choices-button-offset, #{$choices-button-offset}) * 2);
-    border-left: 1px solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 90%, var(--choices-darken, black));
+    border-left: #{$choices-border-width} solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 90%, var(--choices-darken, black));
     background-image: var(--choices-icon-cross, #{$choices-icon-cross});
     background-size: var(--choices-button-dimension, #{$choices-button-dimension});
     width: var(--choices-button-dimension, #{$choices-button-dimension});
@@ -246,7 +247,7 @@ $choices-placeholder-opacity: 0.5 !default;
     margin-right: var(--choices-multiple-item-margin, #{$choices-multiple-item-margin});
     margin-bottom: var(--choices-multiple-item-margin, #{$choices-multiple-item-margin});
     background-color: var(--choices-primary-color, #{$choices-primary-color});
-    border: 1px solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 95%, var(--choices-darken, black));
+    border: #{$choices-border-width} solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 95%, var(--choices-darken, black));
     color: var(--choices-item-color, #{$choices-item-color});
     word-break: break-all;
     box-sizing: border-box;
@@ -262,12 +263,12 @@ $choices-placeholder-opacity: 0.5 !default;
 
     &.is-highlighted {
       background-color: color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 95%, var(--choices-darken, black));
-      border: 1px solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 90%, var(--choices-darken, black));
+      border: #{$choices-border-width} solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 90%, var(--choices-darken, black));
     }
 
     .is-disabled & {
       background-color: color-mix(in srgb, var(--choices-disabled-color, #{$choices-disabled-color}) 75%, var(--choices-darken, black));
-      border: 1px solid color-mix(in srgb, var(--choices-disabled-color, #{$choices-disabled-color}) 65%, var(--choices-darken, black));
+      border: #{$choices-border-width} solid color-mix(in srgb, var(--choices-disabled-color, #{$choices-disabled-color}) 65%, var(--choices-darken, black));
     }
   }
 }
@@ -380,7 +381,7 @@ $choices-placeholder-opacity: 0.5 !default;
   font-weight: 600;
   font-size: $choices-font-size-sm;
   padding: 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--choices-keyline-color, #{$choices-keyline-color}) 90%, var(--choices-lighten, white));
+  border-bottom: #{$choices-border-width} solid color-mix(in srgb, var(--choices-keyline-color, #{$choices-keyline-color}) 90%, var(--choices-lighten, white));
   color: gray;
 }
 
