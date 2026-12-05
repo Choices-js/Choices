@@ -12,7 +12,6 @@ import {
   diff,
   escapeForTemplate,
   generateId,
-  getAdjacentEl,
   getChoiceForOutput,
   getClassNames,
   getClassNamesSelector,
@@ -988,7 +987,7 @@ class Choices {
     const showLabel = config.appendGroupInSearch && isSearching;
     let selectableChoices = false;
     let highlightedEl: HTMLElement | null = null;
-    const renderChoices = (choices: ChoiceFull[], withinGroup: boolean): void => {
+    const renderChoices = (choices: ChoiceFull[], withinGroup: boolean, parent: ParentNode = fragment): void => {
       if (isSearching) {
         // sortByRank is used to ensure stable sorting, as scores are non-unique
         // this additionally ensures fuseOptions.sortFn is not ignored
@@ -1012,7 +1011,7 @@ class Choices {
             showLabel && choice.group ? choice.group.label : undefined,
           );
         choice.choiceEl = dropdownItem;
-        fragment.appendChild(dropdownItem);
+        parent.appendChild(dropdownItem);
         if (isSearching || !choice.selected) {
           selectableChoices = true;
         } else if (!highlightedEl) {
@@ -1055,9 +1054,12 @@ class Choices {
               const dropdownGroup = group.groupEl || this._templates.choiceGroup(this.config, group);
               group.groupEl = dropdownGroup;
               dropdownGroup.remove();
+              dropdownGroup.querySelectorAll('[data-choice]').forEach((choice) => choice.remove());
               fragment.appendChild(dropdownGroup);
+              renderChoices(groupChoices, true, dropdownGroup);
+            } else {
+              renderChoices(groupChoices, true);
             }
-            renderChoices(groupChoices, true);
           }
         });
       } else {
@@ -1842,22 +1844,15 @@ class Choices {
       const directionInt = keyCode === KeyCodeMap.DOWN_KEY || keyCode === KeyCodeMap.PAGE_DOWN_KEY ? 1 : -1;
       const skipKey = event.metaKey || keyCode === KeyCodeMap.PAGE_DOWN_KEY || keyCode === KeyCodeMap.PAGE_UP_KEY;
 
-      let nextEl: HTMLElement | null;
+      const choices = Array.from(this.dropdown.element.querySelectorAll<HTMLElement>(selectableChoiceIdentifier));
+      let nextEl: HTMLElement | undefined;
       if (skipKey) {
-        if (directionInt > 0) {
-          nextEl = this.dropdown.element.querySelector(`${selectableChoiceIdentifier}:last-of-type`);
-        } else {
-          nextEl = this.dropdown.element.querySelector(selectableChoiceIdentifier);
-        }
+        nextEl = directionInt > 0 ? choices[choices.length - 1] : choices[0];
       } else {
         const currentEl: HTMLElement | null =
           this.dropdown.element.querySelector(getClassNamesSelector(this.config.classNames.highlightedState)) ||
           this.dropdown.element.querySelector(getClassNamesSelector(this.config.classNames.selectedState));
-        if (currentEl) {
-          nextEl = getAdjacentEl(currentEl, selectableChoiceIdentifier, directionInt);
-        } else {
-          nextEl = this.dropdown.element.querySelector(selectableChoiceIdentifier);
-        }
+        nextEl = currentEl ? choices[choices.indexOf(currentEl) + directionInt] : choices[0];
       }
 
       if (nextEl) {

@@ -336,7 +336,7 @@ describe('templates', () => {
     beforeEach(() => {
       data = {
         id: 1,
-        value: 'test',
+        label: 'test',
         disabled: false,
       };
     });
@@ -348,10 +348,11 @@ describe('templates', () => {
           class="${getClassNames(groupOptions.classNames.group).join(' ')}"
             data-group
             data-id="${data.id}"
-            data-value="${data.value}"
+            data-value="${data.label}"
             role="group"
+            aria-label="${data.label}"
             >
-            <div class="${getClassNames(groupOptions.classNames.groupHeading).join(' ')}">${data.value}</div>
+            <div class="${getClassNames(groupOptions.classNames.groupHeading).join(' ')}">${data.label}</div>
           </div>
         `);
         const actualOutput = templates.choiceGroup(groupOptions, data);
@@ -374,11 +375,12 @@ describe('templates', () => {
             class="${getClassNames(groupOptions.classNames.group).join(' ')} ${getClassNames(groupOptions.classNames.itemDisabled).join(' ')}"
             data-group
             data-id="${data.id}"
-            data-value="${data.value}"
+            data-value="${data.label}"
             role="group"
+            aria-label="${data.label}"
             aria-disabled="true"
             >
-            <div class="${getClassNames(groupOptions.classNames.groupHeading).join(' ')}">${data.value}</div>
+            <div class="${getClassNames(groupOptions.classNames.groupHeading).join(' ')}">${data.label}</div>
           </div>
         `);
         const actualOutput = templates.choiceGroup(groupOptions, data);
@@ -562,7 +564,7 @@ describe('templates', () => {
             data-choice-selectable
             aria-selected="false"
             id="${data.elementId}"
-            role="treeitem"
+            role="option"
             >
             ${data.label}
           </div>

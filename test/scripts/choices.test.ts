@@ -2408,3 +2408,45 @@ describe('choices', () => {
     });
   });
 });
+
+describe('option group accessibility', () => {
+  it('nests options in their named group and keeps them there after rerendering', () => {
+    const select = document.createElement('select');
+    select.multiple = true;
+    select.innerHTML =
+      '<optgroup label="Fruit"><option value="apple">Apple</option><option value="pear">Pear</option></optgroup><optgroup label="Vegetables"><option value="carrot">Carrot</option></optgroup>';
+    document.body.appendChild(select);
+    const choices = new Choices(select, { shouldSort: false, renderSelectedChoices: true });
+    try {
+      const checkGroups = () => {
+        const groups = choices.choiceList.element.querySelectorAll('[role="group"]');
+        expect(groups.length).to.equal(2);
+        expect(groups[0].getAttribute('aria-label')).to.equal('Fruit');
+        expect(groups[0].querySelectorAll('[role="option"]').length).to.equal(2);
+        expect(groups[1].getAttribute('aria-label')).to.equal('Vegetables');
+        expect(groups[1].querySelectorAll('[role="option"]').length).to.equal(1);
+        expect(choices.choiceList.element.querySelector('[role="treeitem"]')).to.equal(null);
+      };
+      checkGroups();
+      choices._onDirectionKey(new KeyboardEvent('keydown', { keyCode: KeyCodeMap.DOWN_KEY }), true);
+      choices._onDirectionKey(new KeyboardEvent('keydown', { keyCode: KeyCodeMap.DOWN_KEY }), true);
+      expect(choices.choiceList.element.querySelector('.is-highlighted')?.getAttribute('data-value')).to.equal(
+        'carrot',
+      );
+      choices._onDirectionKey(new KeyboardEvent('keydown', { keyCode: KeyCodeMap.UP_KEY }), true);
+      expect(choices.choiceList.element.querySelector('.is-highlighted')?.getAttribute('data-value')).to.equal('pear');
+      choices._onDirectionKey(new KeyboardEvent('keydown', { keyCode: KeyCodeMap.PAGE_DOWN_KEY }), true);
+      expect(choices.choiceList.element.querySelector('.is-highlighted')?.getAttribute('data-value')).to.equal(
+        'carrot',
+      );
+      choices.setChoiceByValue('apple');
+      checkGroups();
+      choices._searchChoices('carrot');
+      choices.clearInput();
+      checkGroups();
+    } finally {
+      choices.destroy();
+      select.remove();
+    }
+  });
+});

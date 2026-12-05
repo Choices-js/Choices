@@ -244,6 +244,7 @@ const templates: TemplatesInterface = {
     const heading = document.createElement('div');
     addClassesToElement(heading, groupHeading);
     setElementHtml(heading, allowHTML, label || '');
+    div.setAttribute('aria-label', heading.textContent || '');
     div.appendChild(heading);
 
     return div;
@@ -301,7 +302,7 @@ const templates: TemplatesInterface = {
       addClassesToElement(div, placeholder);
     }
 
-    div.setAttribute('role', choice.group ? 'treeitem' : 'option');
+    div.setAttribute('role', 'option');
 
     div.dataset.choice = '';
     div.dataset.id = choice.id as unknown as string;
