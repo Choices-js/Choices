@@ -899,9 +899,7 @@ const example = new Choices(element, {
           data.disabled
             ? 'data-choice-disabled aria-disabled="true"'
             : 'data-choice-selectable'
-        } data-id="${data.id}" data-value="${escapeForTemplate(true, data.value)}" ${
-          data.groupId > 0 ? 'role="treeitem"' : 'role="option"'
-        }>
+        } data-id="${data.id}" data-value="${escapeForTemplate(true, data.value)}" role="option">
             <span>&bigstar;</span> ${escapeForTemplate(true, data.label)}
           </div>
         `);
