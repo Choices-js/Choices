@@ -85,14 +85,14 @@ const templates: TemplatesInterface = {
     }
 
     if (isSelectElement) {
-      div.setAttribute('role', searchEnabled ? 'combobox' : 'listbox');
+      div.setAttribute('role', 'combobox');
       if (searchEnabled) {
         div.setAttribute('aria-autocomplete', 'list');
       } else if (!labelId) {
         addAriaLabel(this._docRoot, this.passedElement.element.id, div);
       }
 
-      div.setAttribute('aria-haspopup', 'true');
+      div.setAttribute('aria-haspopup', 'listbox');
       div.setAttribute('aria-expanded', 'false');
     }
 
