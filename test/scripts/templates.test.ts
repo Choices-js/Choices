@@ -70,7 +70,7 @@ describe('templates', () => {
               data-type="${passedElementType}"
               role="combobox"
               aria-autocomplete="list"
-              aria-haspopup="true"
+              aria-haspopup="listbox"
               aria-expanded="false"
               dir="${direction}"
               >
@@ -101,9 +101,9 @@ describe('templates', () => {
             <div
               class="${options.classNames.containerOuter}"
               data-type="${passedElementType}"
-              role="listbox"
+              role="combobox"
               tabindex="0"
-              aria-haspopup="true"
+              aria-haspopup="listbox"
               aria-expanded="false"
               aria-labelledby="${labelId}"
               dir="${direction}"
@@ -135,8 +135,8 @@ describe('templates', () => {
             <div
               class="${getClassNames(options.classNames.containerOuter).join(' ')}"
               data-type="${passedElementType}"
-              role="listbox"
-              aria-haspopup="true"
+              role="combobox"
+              aria-haspopup="listbox"
               aria-expanded="false"
               dir="${direction}"
               >
@@ -168,9 +168,9 @@ describe('templates', () => {
             <div
               class="${getClassNames(options.classNames.containerOuter).join(' ')}"
               data-type="${passedElementType}"
-              role="listbox"
+              role="combobox"
               tabindex="0"
-              aria-haspopup="true"
+              aria-haspopup="listbox"
               aria-expanded="false"
               dir="${direction}"
               >
