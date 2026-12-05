@@ -704,20 +704,22 @@ class Choices {
       const fetcher = choicesArrayOrFetcher(this);
 
       if (typeof Promise === 'function' && fetcher instanceof Promise) {
-        // @ts-expect-error wonky typing
+        const wasDisabled = this.containerOuter.isDisabled;
         // eslint-disable-next-line no-promise-executor-return
-        return new Promise((resolve) => requestAnimationFrame(resolve))
-          .then(() => this._handleLoadingState(true))
-          .then(() => fetcher)
-          .then((data: InputChoice[]) =>
-            this.setChoices(data, value, label, replaceChoices, clearSearchFlag, replaceItems),
-          )
+        const loading = new Promise((resolve) => requestAnimationFrame(resolve)).then(() =>
+          this._handleLoadingState(true),
+        );
+
+        // @ts-expect-error wonky typing
+        return Promise.all([loading, fetcher])
+          .then(([, data]) => this.setChoices(data, value, label, replaceChoices, clearSearchFlag, replaceItems))
           .catch((err) => {
             if (!this.config.silent) {
               console.error(err);
             }
           })
-          .then(() => this._handleLoadingState(false))
+          .then(() => loading)
+          .then(() => this._handleLoadingState(false, wasDisabled))
           .then(() => this);
       }
 
@@ -1372,7 +1374,7 @@ class Choices {
     }
   }
 
-  _handleLoadingState(setLoading = true): void {
+  _handleLoadingState(setLoading = true, wasDisabled = false): void {
     const el = this.itemList.element;
     if (setLoading) {
       this.disable();
@@ -1383,7 +1385,9 @@ class Choices {
         this.input.placeholder = this.config.loadingText;
       }
     } else {
-      this.enable();
+      if (!wasDisabled) {
+        this.enable();
+      }
       this.containerOuter.removeLoadingState();
 
       if (this._isSelectOneElement) {
