@@ -1271,6 +1271,30 @@ describe('choices', () => {
     });
 
     describe('setChoices with callback/Promise', () => {
+      it.each([
+        [false, false],
+        [false, true],
+        [true, false],
+        [true, true],
+      ])('preserves disabled=%s after an async load with rejection=%s', async (disabled, reject) => {
+        document.body.innerHTML = `<select id="test" ${disabled ? 'disabled' : ''}></select>`;
+        const choice = new Choices('#test', { silent: true });
+
+        await choice.setChoices(async () => {
+          if (reject) {
+            throw new Error('Loading failed');
+          }
+
+          return [{ value: 'loaded', label: 'Loaded' }];
+        });
+
+        expect(choice.passedElement.isDisabled).to.equal(disabled);
+        expect(choice.containerOuter.isDisabled).to.equal(disabled);
+        expect(choice.input.element.disabled).to.equal(disabled);
+        expect(choice.containerOuter.element.classList.contains('is-loading')).to.equal(false);
+        choice.destroy();
+      });
+
       describe('not initialised', () => {
         beforeEach(() => {
           instance.initialised = false;
