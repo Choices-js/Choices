@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Empty multiple-select layout</title>
+    <link rel="stylesheet" href="../../assets/styles/choices.min.css" />
+    <script src="../../assets/scripts/choices.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      body { font: 16px/1.5 Arial, sans-serif; }
+      .compact { width: 260px; --choices-input-height: 0px; --choices-inner-padding: 2px; }
+      .narrow { width: 140px; }
+    </style>
+  </head>
+  <body>
+    <div class="compact" data-test-hook="empty-no-search">
+      <select multiple aria-label="No search"><option value="a">Alpha</option><option value="b">Beta</option></select>
+    </div>
+    <div class="compact" dir="rtl" data-test-hook="empty-no-search-rtl">
+      <select multiple aria-label="No search RTL"><option value="a">Alpha</option></select>
+    </div>
+    <div class="compact narrow" data-test-hook="search">
+      <select multiple aria-label="Search"><option value="a">Alpha</option><option value="b">Beta</option></select>
+    </div>
+    <script>
+      document.querySelectorAll('select').forEach((select) => {
+        const searchEnabled = select.parentElement.dataset.testHook === 'search';
+        new Choices(select, { searchEnabled, removeItemButton: true, allowHTML: false });
+      });
+    </script>
+  </body>
+</html>

@@ -164,6 +164,11 @@
 .choices__list--multiple {
   display: inline;
 }
+.choices__list--multiple:empty:last-child::before {
+  content: "";
+  display: inline-block;
+  height: 1lh;
+}
 .choices__list--multiple .choices__item {
   display: inline-block;
   vertical-align: middle;
