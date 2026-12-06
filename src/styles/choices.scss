@@ -236,6 +236,13 @@ $choices-placeholder-opacity: 0.5 !default;
 
 .#{$choices-selector}__list--multiple {
   display: inline;
+
+  // Preserve a line of height when no items or search input are rendered.
+  &:empty:last-child::before {
+    content: "";
+    display: inline-block;
+    height: 1lh;
+  }
   .#{$choices-selector}__item {
     display: inline-block;
     vertical-align: middle;
