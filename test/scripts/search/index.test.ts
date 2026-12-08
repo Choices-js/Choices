@@ -19,6 +19,10 @@ describe('search', () => {
       value: `value ${i}`,
     }),
   );
+  const mixedHaystack = [
+    { label: 'One', value: 1 },
+    { label: { escaped: 'Fish &amp; Chips', raw: 'Fish & Chips' }, value: 'fish' },
+  ] as unknown as SearchableShape[];
 
   describe('fuse-full', () => {
     let searcher: SearchByFuse<SearchableShape>;
@@ -119,6 +123,11 @@ describe('search', () => {
       const results = searcher.search(`${haystack.length - 1}`);
       expect(results.length).eq(1);
     });
+    it('non-string fields', () => {
+      searcher.index(mixedHaystack);
+      expect(searcher.search('1').map((result) => result.item.value)).toEqual([1]);
+      expect(searcher.search('& chips').map((result) => result.item.value)).toEqual(['fish']);
+    });
     it('search order', () => {
       const results = searcher.search('label');
 
@@ -147,6 +156,11 @@ describe('search', () => {
     it('label suffix', () => {
       const results = searcher.search(`${haystack.length - 1}`);
       expect(results.length).eq(0);
+    });
+    it('non-string fields', () => {
+      searcher.index(mixedHaystack);
+      expect(searcher.search('1').map((result) => result.item.value)).toEqual([1]);
+      expect(searcher.search('fish &').map((result) => result.item.value)).toEqual(['fish']);
     });
     it('search order', () => {
       const results = searcher.search('label');

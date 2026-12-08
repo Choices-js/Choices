@@ -130,6 +130,14 @@ export const unwrapStringForEscaped = (s?: StringUntrusted | StringPreEscaped | 
   return '';
 };
 
+export const unwrapStringForSearch = (s: unknown): string => {
+  if (typeof s === 'object' && s !== null) {
+    return unwrapStringForRaw(s as StringUntrusted | StringPreEscaped);
+  }
+
+  return s === null || s === undefined ? '' : `${s}`;
+};
+
 export const getChoiceForOutput = (choice: ChoiceFull, keyCode?: number): EventChoice => {
   return {
     id: choice.id,

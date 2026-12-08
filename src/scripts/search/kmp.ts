@@ -1,5 +1,6 @@
 import { Options } from '../interfaces';
 import { Searcher, SearchResult } from '../interfaces/search';
+import { unwrapStringForSearch } from '../lib/utils';
 
 function kmpSearch(pattern: string, text: string): number {
   if (pattern.length === 0) {
@@ -71,7 +72,7 @@ export class SearchByKMP<T extends object> implements Searcher<T> {
       const obj = this._haystack[i];
       for (let k = 0, l = this._fields.length; k < l; k++) {
         const field = this._fields[k];
-        if (field in obj && kmpSearch(needle, (obj[field] as string).toLowerCase()) !== -1) {
+        if (field in obj && kmpSearch(needle, unwrapStringForSearch(obj[field]).toLowerCase()) !== -1) {
           results.push({
             item: obj,
             score: count,
