@@ -2240,6 +2240,17 @@ describe('choices', () => {
         hasFocussedInput = instance.input.isFocussed;
       });
 
+      it('handles direction events without a key string', () => {
+        const event = new Event('keydown') as KeyboardEvent;
+        Object.defineProperty(event, 'keyCode', { value: KeyCodeMap.DOWN_KEY });
+        const inputValue = instance.input.value;
+
+        instance._onKeyDown(event);
+
+        expect(instance._onDirectionKey).to.have.been.calledWith(event, hasActiveDropdown);
+        expect(instance.input.value).to.equal(inputValue);
+      });
+
       describe('direction key', () => {
         const keyCodes = [
           [KeyCodeMap.UP_KEY, 'ArrowUp'],
