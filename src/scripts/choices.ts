@@ -1622,7 +1622,7 @@ class Choices {
   }
 
   _onKeyDown(event: KeyboardEvent): void {
-    const { keyCode } = event;
+    const { key = '', keyCode } = event;
     const hasActiveDropdown = this.dropdown.isActive;
     /*
     See:
@@ -1653,9 +1653,7 @@ class Choices {
     > of each plane are noncharacters: U+FFFE and U+FFFF on the BMP...
     */
     const wasPrintableChar =
-      event.key.length === 1 ||
-      (event.key.length === 2 && event.key.charCodeAt(0) >= 0xd800) ||
-      event.key === 'Unidentified';
+      key.length === 1 || (key.length === 2 && key.charCodeAt(0) >= 0xd800) || key === 'Unidentified';
 
     /*
       We do not show the dropdown if focusing out with esc or navigating through input fields.
@@ -1676,9 +1674,9 @@ class Choices {
           the input was not focussed at the time of key press
           therefore does not have the value of the key.
         */
-        this.input.value += event.key;
+        this.input.value += key;
         // browsers interpret a space as pagedown
-        if (event.key === ' ') {
+        if (key === ' ') {
           event.preventDefault();
         }
       }
