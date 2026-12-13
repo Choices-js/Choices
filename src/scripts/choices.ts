@@ -336,11 +336,7 @@ class Choices {
     this._createElements();
     this._createStructure();
 
-    if (
-      (this._isTextElement && !this.config.addItems) ||
-      this.passedElement.element.hasAttribute('disabled') ||
-      !!this.passedElement.element.closest('fieldset:disabled')
-    ) {
+    if ((this._isTextElement && !this.config.addItems) || this.passedElement.element.matches(':disabled')) {
       this.disable();
     } else {
       this.enable();
