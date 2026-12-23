@@ -300,6 +300,37 @@ describe('choices', () => {
     });
   });
 
+  describe('searchable select accessibility', () => {
+    it('links each combobox and search input to its labelled choice list', () => {
+      document.body.innerHTML = `
+        <label id="fruit-label" for="fruit">Fruit</label>
+        <select id="fruit" multiple><option>Apple</option></select>
+        <label id="color-label" for="color">Color</label>
+        <select id="color"><option>Red</option></select>
+      `;
+
+      const fruit = new Choices('#fruit', { labelId: 'fruit-label' });
+      const color = new Choices('#color', { labelId: 'color-label' });
+
+      [fruit, color].forEach((choices) => {
+        const list = choices.choiceList.element;
+        const outer = choices.containerOuter.element;
+
+        expect(list.id).not.to.equal('');
+        expect(list.getAttribute('role')).to.equal('listbox');
+        expect(outer.getAttribute('aria-controls')).to.equal(list.id);
+        expect(outer.getAttribute('aria-haspopup')).to.equal('listbox');
+        expect(choices.input.element.getAttribute('aria-controls')).to.equal(list.id);
+        expect(list.getAttribute('aria-labelledby')).to.equal(choices.config.labelId);
+        expect(document.getElementById(list.id)).to.equal(list);
+      });
+
+      expect(fruit.choiceList.element.id).not.to.equal(color.choiceList.element.id);
+      fruit.destroy();
+      color.destroy();
+    });
+  });
+
   describe('public methods', () => {
     describe('init', () => {
       const callbackOnInitSpy = vi.fn();

@@ -2323,6 +2323,19 @@ class Choices {
     containerInner.element.appendChild(this.itemList.element);
     dropdownElement.appendChild(this.choiceList.element);
 
+    if (this._isSelectElement && this.config.searchEnabled) {
+      const list = this.choiceList.element;
+      list.id = list.id || `${this._baseId}-listbox`;
+      containerOuter.element.setAttribute('aria-controls', list.id);
+      containerOuter.element.setAttribute('aria-haspopup', 'listbox');
+      this.input.element.setAttribute('aria-controls', list.id);
+      this.input.element.setAttribute('aria-haspopup', 'listbox');
+
+      if (this.config.labelId) {
+        list.setAttribute('aria-labelledby', this.config.labelId);
+      }
+    }
+
     if (this._isSelectOneElement) {
       this.input.placeholder = this.config.searchPlaceholderValue || '';
       if (this.config.searchEnabled) {
