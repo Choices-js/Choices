@@ -92,4 +92,12 @@ export interface EventMap {
     highlightChoice: CustomEvent<{
         el: HTMLElement;
     }>;
+    /**
+     * Triggered when all choices are removed
+     *
+     * **Input types affected:** text, select-one, select-multiple
+     *
+     * Arguments: -
+     */
+    clearChoices: CustomEvent<undefined>;
 }

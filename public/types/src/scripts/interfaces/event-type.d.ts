@@ -5,6 +5,7 @@ export declare const EventType: {
     readonly change: "change";
     readonly choice: "choice";
     readonly search: "search";
+    readonly clearChoices: "clearChoices";
     readonly addItem: "addItem";
     readonly removeItem: "removeItem";
     readonly highlightItem: "highlightItem";
