@@ -1476,7 +1476,7 @@ class Choices {
   }
 
   _searchChoices(value: string): number | null {
-    const newValue = value.trim().replace(/\s{2,}/, ' ');
+    const newValue = value.trim().replace(/\s{2,}/g, ' ');
 
     // signal input didn't change search
     if (!newValue.length || newValue === this._currentValue) {

@@ -2007,6 +2007,13 @@ describe('choices', () => {
         });
       });
 
+      it('collapses every run of whitespace in the search value', () => {
+        const search = vi.spyOn(instance._searcher, 'search');
+        instance._searchChoices(' red  dark   blue ');
+
+        expect(search).toHaveBeenCalledWith('red dark blue');
+      });
+
       describe('fuse', () => {
         beforeEach(() => {
           process.env.CHOICES_SEARCH_FUSE = 'full';
