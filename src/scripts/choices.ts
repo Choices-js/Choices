@@ -1846,7 +1846,9 @@ class Choices {
       let nextEl: HTMLElement | null;
       if (skipKey) {
         if (directionInt > 0) {
-          nextEl = this.dropdown.element.querySelector(`${selectableChoiceIdentifier}:last-of-type`);
+          // not `:last-of-type`, which matches nothing if the last element in the list is not selectable
+          const selectable = this.dropdown.element.querySelectorAll<HTMLElement>(selectableChoiceIdentifier);
+          nextEl = selectable[selectable.length - 1] || null;
         } else {
           nextEl = this.dropdown.element.querySelector(selectableChoiceIdentifier);
         }
