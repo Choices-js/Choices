@@ -226,6 +226,15 @@
         }
         return '';
     };
+    var unwrapStringForSearch = function (s) {
+        if (s === null || s === undefined) {
+            return '';
+        }
+        if (typeof s === 'object') {
+            return unwrapStringForRaw(s);
+        }
+        return "".concat(s);
+    };
     var getChoiceForOutput = function (choice, keyCode) {
         return {
             id: choice.id,
@@ -1437,7 +1446,7 @@
                 var obj = this._haystack[i];
                 for (var k = 0, l = this._fields.length; k < l; k++) {
                     var field = this._fields[k];
-                    if (field in obj && kmpSearch(needle, obj[field].toLowerCase()) !== -1) {
+                    if (field in obj && kmpSearch(needle, unwrapStringForSearch(obj[field]).toLowerCase()) !== -1) {
                         results.push({
                             item: obj,
                             score: count,

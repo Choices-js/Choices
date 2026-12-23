@@ -226,6 +226,15 @@
         }
         return '';
     };
+    var unwrapStringForSearch = function (s) {
+        if (s === null || s === undefined) {
+            return '';
+        }
+        if (typeof s === 'object') {
+            return unwrapStringForRaw(s);
+        }
+        return "".concat(s);
+    };
     var getChoiceForOutput = function (choice, keyCode) {
         return {
             id: choice.id,
@@ -1401,7 +1410,9 @@
             }
             var needle = _needle.toLowerCase();
             return this._haystack
-                .filter(function (obj) { return fields.some(function (field) { return field in obj && obj[field].toLowerCase().startsWith(needle); }); })
+                .filter(function (obj) {
+                return fields.some(function (field) { return field in obj && unwrapStringForSearch(obj[field]).toLowerCase().startsWith(needle); });
+            })
                 .map(function (value, index) {
                 return {
                     item: value,
