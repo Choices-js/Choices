@@ -9,6 +9,7 @@ export type KeyTypes =
   | 'Backspace'
   | 'Delete'
   | 'a'
+  | 'A'
   | 'Escape'
   | 'Esc' // In Firefox 36 and earlier, the Esc key returns "Esc" instead of "Escape".
   | 'ArrowUp'

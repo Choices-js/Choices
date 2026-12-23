@@ -1699,6 +1699,7 @@ class Choices {
 
     switch (key) {
       case 'a':
+      case 'A':
         return this._onSelectKey(event, this.itemList.element.hasChildNodes());
       case 'Enter':
         return this._onEnterKey(event, hasActiveDropdown);
