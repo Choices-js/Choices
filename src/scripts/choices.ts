@@ -2075,10 +2075,31 @@ class Choices {
     }
 
     this.containerOuter.removeInvalidState();
+    this._setAriaInvalid(false);
   }
 
   _onInvalid(): void {
     this.containerOuter.addInvalidState();
+    this._setAriaInvalid(true);
+  }
+
+  /**
+   * The element which gets the focus in place of the passed element, while the dropdown is closed
+   */
+  get _focusableElement(): HTMLElement {
+    const usesInput = this._isTextElement || (this._isSelectMultipleElement && this.config.searchEnabled);
+
+    return usesInput ? this.input.element : this.containerOuter.element;
+  }
+
+  _setAriaInvalid(failedValidation: boolean): void {
+    // the passed element may have an error of its own, such as one found by the server
+    const value = failedValidation ? 'true' : this.passedElement.element.getAttribute('aria-invalid');
+    if (value) {
+      this._focusableElement.setAttribute('aria-invalid', value);
+    } else {
+      this._focusableElement.removeAttribute('aria-invalid');
+    }
   }
 
   /**
@@ -2332,6 +2353,16 @@ class Choices {
         list.setAttribute('aria-labelledby', this.config.labelId);
       }
     }
+
+    const { element } = passedElement;
+    const describedBy = element.getAttribute('aria-describedby');
+    if (describedBy) {
+      this._focusableElement.setAttribute('aria-describedby', describedBy);
+    }
+    if (element.required || element.getAttribute('aria-required') === 'true') {
+      this._focusableElement.setAttribute('aria-required', 'true');
+    }
+    this._setAriaInvalid(false);
 
     if (this._isSelectOneElement) {
       this.input.placeholder = this.config.searchPlaceholderValue || '';

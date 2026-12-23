@@ -329,6 +329,56 @@ describe('choices', () => {
       fruit.destroy();
       color.destroy();
     });
+
+    const attributes = 'required aria-describedby="hint" aria-invalid="true"';
+    const focusable: [string, string, Partial<Options>, (choices: Choices) => HTMLElement][] = [
+      ['a single select', `<select id="aria" ${attributes}></select>`, {}, (c) => c.containerOuter.element],
+      ['a multiple select', `<select id="aria" multiple ${attributes}></select>`, {}, (c) => c.input.element],
+      [
+        'a multiple select without search',
+        `<select id="aria" multiple ${attributes}></select>`,
+        { searchEnabled: false },
+        (c) => c.containerOuter.element,
+      ],
+      ['a text input', `<input type="text" id="aria" ${attributes}>`, {}, (c) => c.input.element],
+    ];
+    focusable.forEach(([name, html, config, getElement]) => {
+      it(`passes on required, description and error state for ${name}`, () => {
+        document.body.innerHTML = html;
+        const choices = new Choices('#aria', config);
+        const element = getElement(choices);
+
+        expect(element.getAttribute('aria-required')).to.equal('true');
+        expect(element.getAttribute('aria-describedby')).to.equal('hint');
+        expect(element.getAttribute('aria-invalid')).to.equal('true');
+        choices.destroy();
+      });
+    });
+
+    it('adds none of them when the passed element has none', () => {
+      document.body.innerHTML = '<select id="aria"></select>';
+      const choices = new Choices('#aria');
+
+      ['aria-required', 'aria-describedby', 'aria-invalid'].forEach((name) => {
+        expect(choices.containerOuter.element.hasAttribute(name)).to.equal(false);
+      });
+      choices.destroy();
+    });
+
+    it('follows the invalid state', () => {
+      document.body.innerHTML =
+        '<select id="aria" required><option value="">Choose</option><option value="1">One</option></select>';
+      const choices = new Choices('#aria');
+      const { element } = choices.containerOuter;
+
+      expect((choices.passedElement.element as HTMLSelectElement).checkValidity()).to.equal(false);
+      expect(element.getAttribute('aria-invalid')).to.equal('true');
+
+      choices.setChoiceByValue('1');
+      choices._triggerChange('1');
+      expect(element.hasAttribute('aria-invalid')).to.equal(false);
+      choices.destroy();
+    });
   });
 
   describe('public methods', () => {
