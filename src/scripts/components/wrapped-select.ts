@@ -89,6 +89,7 @@ export default class WrappedSelect extends WrappedElement<HTMLSelectElement> {
       // this returns true if nothing is selected on initial load, which will break placeholder support
       selected: this.extractPlaceholder ? option.selected : option.hasAttribute('selected'),
       disabled: option.disabled,
+      hidden: option.hidden,
       highlighted: false,
       placeholder: this.extractPlaceholder && (!option.value || option.hasAttribute('placeholder')),
       labelClass:
@@ -111,6 +112,7 @@ export default class WrappedSelect extends WrappedElement<HTMLSelectElement> {
       element: optgroup,
       active: !!choices.length,
       disabled: optgroup.disabled,
+      hidden: optgroup.hidden,
       choices,
     };
   }

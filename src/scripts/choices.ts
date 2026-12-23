@@ -999,6 +999,7 @@ class Choices {
       choices.filter(
         (choice) =>
           !choice.placeholder &&
+          !choice.hidden &&
           (isSearching
             ? (config.searchRenderSelectedChoices || !choice.selected) && !!choice.rank
             : config.renderSelectedChoices || !choice.selected),
@@ -1050,7 +1051,7 @@ class Choices {
       if (!this._hasNonChoicePlaceholder && !isSearching && this._isSelectOneElement) {
         // If we have a placeholder choice along with groups
         renderChoices(
-          activeChoices.filter((choice) => choice.placeholder && !choice.group),
+          activeChoices.filter((choice) => choice.placeholder && !choice.hidden && !choice.group),
           false,
         );
       }
@@ -1063,7 +1064,7 @@ class Choices {
         // render Choices without group first, regardless of sort, otherwise they won't be distinguishable
         // from the last group
         renderChoices(
-          activeChoices.filter((choice) => !choice.placeholder && !choice.group),
+          activeChoices.filter((choice) => !choice.placeholder && !choice.hidden && !choice.group),
           false,
         );
 
@@ -2229,6 +2230,9 @@ class Choices {
       if (group.disabled) {
         item.disabled = true;
       }
+      if (group.hidden) {
+        item.hidden = true;
+      }
 
       this._addChoice(item, withEvents);
     });
@@ -2409,7 +2413,7 @@ class Choices {
     // Check 'value' property exists and the choice isn't already selected
     const foundChoice = this._store.choices.find((choice) => this.config.valueComparer(choice.value, value));
 
-    if (foundChoice && !foundChoice.disabled && !foundChoice.selected) {
+    if (foundChoice && !foundChoice.disabled && !foundChoice.selected && !(userTriggered && foundChoice.hidden)) {
       this._addItem(foundChoice, true, userTriggered);
 
       return true;

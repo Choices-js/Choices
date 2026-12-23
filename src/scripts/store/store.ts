@@ -140,12 +140,14 @@ export default class Store<T> implements IStore {
   }
 
   /**
-   * Get choices that can be searched (excluding placeholders or disabled choices)
+   * Get choices that can be searched (excluding placeholders, hidden or disabled choices)
    */
   get searchableChoices(): ChoiceFull[] {
     const context = this._context as Options;
 
-    return this.choices.filter((choice) => !choice.placeholder && (context.searchDisabledChoices || !choice.disabled));
+    return this.choices.filter(
+      (choice) => !choice.placeholder && !choice.hidden && (context.searchDisabledChoices || !choice.disabled),
+    );
   }
 
   /**

@@ -6,6 +6,7 @@ import { GroupFull } from './group-full';
 
 /*
   A disabled choice appears in the choice dropdown but cannot be selected
+  A hidden choice does not appear in the choice dropdown or in search results, but can be selected by code
   A selected choice has been added to the passed input's value (added as an item)
   An active choice appears within the choice dropdown (ie search sets active to false if it doesn't match)
 */
@@ -19,6 +20,7 @@ export interface ChoiceFull {
   labelDescription?: StringPreEscaped | StringUntrusted | string;
   customProperties?: Types.CustomProperties;
   disabled: boolean;
+  hidden?: boolean;
   active: boolean;
   elementId?: string;
   group: GroupFull | null;

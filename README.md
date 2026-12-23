@@ -953,7 +953,7 @@ example.passedElement.element.addEventListener(
 
 ### addItem
 
-**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, active, label, placeholder, value, groupValue, element, keyCode`
+**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, hidden, active, label, placeholder, value, groupValue, element, keyCode`
 
 **Input types affected:** `text`, `select-one`, `select-multiple`
 
@@ -961,7 +961,7 @@ example.passedElement.element.addEventListener(
 
 ### removeItem
 
-**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, active, label, placeholder, value, groupValue, element, keyCode`
+**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, hidden, active, label, placeholder, value, groupValue, element, keyCode`
 
 **Input types affected:** `text`, `select-one`, `select-multiple`
 
@@ -969,7 +969,7 @@ example.passedElement.element.addEventListener(
 
 ### highlightItem
 
-**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, active, label, placeholder, value, groupValue, element, keyCode`
+**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, hidden, active, label, placeholder, value, groupValue, element, keyCode`
 
 **Input types affected:** `text`, `select-multiple`
 
@@ -977,7 +977,7 @@ example.passedElement.element.addEventListener(
 
 ### unhighlightItem
 
-**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, active, label, placeholder, value, groupValue, element, keyCode`
+**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, hidden, active, label, placeholder, value, groupValue, element, keyCode`
 
 **Input types affected:** `text`, `select-multiple`
 
@@ -985,7 +985,7 @@ example.passedElement.element.addEventListener(
 
 ### choice
 
-**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, active, label, placeholder, value, groupValue, element, keyCode`
+**Payload:** `id, highlighted, labelClass, labelDescription, customProperties, disabled, hidden, active, label, placeholder, value, groupValue, element, keyCode`
 
 **Input types affected:** `select-one`, `select-multiple`
 
@@ -1138,7 +1138,7 @@ choices.disable();
 
 **Usage:** Set choices of select input via an array of objects (or function that returns array of object or promise of it), a value field name and a label field name.
 
-This behaves the similar as passing items via the `choices` option but can be called after initialising Choices. This can also be used to add groups of choices (see example 3); Optionally pass a true `replaceChoices` value to remove any existing choices. Optionally pass a true `replaceItems` value to remove any items, if false choices for selected items are preserved. Optionally pass a `customProperties` object to add additional data to your choices (useful when searching/filtering etc). Passing an empty array as the first parameter, and a true `replaceChoices` is the same as calling `clearChoices` (see below).
+This behaves the similar as passing items via the `choices` option but can be called after initialising Choices. This can also be used to add groups of choices (see example 3); Optionally pass a true `replaceChoices` value to remove any existing choices. Optionally pass a true `replaceItems` value to remove any items, if false choices for selected items are preserved. Optionally pass a `customProperties` object to add additional data to your choices (useful when searching/filtering etc). A choice or group with `hidden: true` is not listed or found by a search, but can still be selected by code, like an `<option hidden>`. Passing an empty array as the first parameter, and a true `replaceChoices` is the same as calling `clearChoices` (see below).
 
 Note; using a `Promise<(InputChoice | InputGroup)[]>)` (or `async () => { ... }`) for `fetcher` causes Choices to disable itself while the promise resolves. This is very likely not desirable user experience.
 

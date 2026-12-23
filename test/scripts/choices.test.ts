@@ -331,6 +331,69 @@ describe('choices', () => {
     });
   });
 
+  describe('hidden choices', () => {
+    const setup = (html: string, config: Partial<Options> = {}): Choices => {
+      document.body.innerHTML = `<select id="hidden">${html}</select>`;
+
+      return new Choices('#hidden', { allowHTML: false, shouldSort: false, ...config });
+    };
+    const listed = (choices: Choices): (string | undefined)[] =>
+      Array.from(choices.choiceList.element.querySelectorAll<HTMLElement>('[data-choice]')).map(
+        (el) => el.dataset.value,
+      );
+    const options = '<option value="1">One</option><option value="2" hidden>Two</option>';
+
+    it('does not list or find a hidden option', () => {
+      const choices = setup(options);
+      expect(listed(choices)).to.deep.equal(['1']);
+
+      expect(choices._searchChoices('Two')).to.equal(0);
+      expect(listed(choices)).to.deep.equal([]);
+    });
+
+    it('does not list hidden options next to groups, or a hidden group', () => {
+      const choices = setup(`${options}
+        <optgroup label="A"><option value="3">Three</option><option value="4" hidden>Four</option></optgroup>
+        <optgroup label="B" hidden><option value="5">Five</option></optgroup>`);
+
+      expect(listed(choices)).to.deep.equal(['1', '3']);
+      expect(choices.choiceList.element.querySelectorAll('[data-group]').length).to.equal(1);
+    });
+
+    it('shows a hidden placeholder option as the current item only', () => {
+      const choices = setup(`<option value="" hidden selected>Choose</option>${options}`);
+
+      expect(choices.itemList.element.textContent).to.equal('Choose');
+      expect(listed(choices)).to.deep.equal(['1']);
+    });
+
+    it('supports hidden in setChoices', () => {
+      const choices = setup('');
+      choices.setChoices([
+        { value: '1', label: 'One' },
+        { value: '2', label: 'Two', hidden: true },
+        { value: 'B', label: 'B', hidden: true, choices: [{ value: '3', label: 'Three' }] },
+      ]);
+      const hidden = Array.from(document.querySelectorAll<HTMLOptionElement>('#hidden option[hidden]'));
+
+      expect(listed(choices)).to.deep.equal(['1']);
+      expect(hidden.map((option) => option.value)).to.deep.equal(['2', '3']);
+    });
+
+    it('can only be selected by code', () => {
+      const choices = setup(options, { addChoices: true });
+      choices.showDropdown();
+      choices.input.value = '2';
+      choices.input.element.dispatchEvent(new Event('input'));
+      choices.input.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(choices.getValue(true)).to.equal('1');
+
+      choices.setChoiceByValue('2');
+      expect(choices.getValue(true)).to.equal('2');
+      expect(choices.itemList.element.textContent).to.equal('Two');
+    });
+  });
+
   describe('public methods', () => {
     describe('init', () => {
       const callbackOnInitSpy = vi.fn();
@@ -1948,6 +2011,7 @@ describe('choices', () => {
                   active: true,
                   customProperties: undefined,
                   disabled: false,
+                  hidden: false,
                   group: null,
                   highlighted: false,
                   id: 0,
@@ -1964,6 +2028,7 @@ describe('choices', () => {
                   active: true,
                   customProperties: undefined,
                   disabled: true,
+                  hidden: false,
                   group: null,
                   highlighted: false,
                   id: 0,
@@ -1978,6 +2043,7 @@ describe('choices', () => {
                 },
               ],
               disabled: false,
+              hidden: false,
               id: 0,
               label: 'Test 1',
             });
@@ -1998,6 +2064,7 @@ describe('choices', () => {
                 active: coerceBool(choices[index].active),
                 selected: coerceBool(choices[index].selected, false),
                 disabled: coerceBool(choices[index].disabled, false),
+                hidden: false,
                 customProperties: choices[index].customProperties,
                 placeholder: coerceBool(choices[index].placeholder, false),
                 group: null,
