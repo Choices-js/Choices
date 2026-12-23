@@ -2452,6 +2452,45 @@ describe('choices', () => {
       });
     });
 
+    describe('mouseover', () => {
+      let select: Choices;
+      const move = (index: number, clientY: number): void => {
+        const row = select.choiceList.element.children[index];
+        // browsers fire mouseover first
+        ['mouseover', 'mousemove'].forEach((type) =>
+          row.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: 10, clientY })),
+        );
+      };
+      const highlighted = (): string | undefined =>
+        select.choiceList.element.querySelector<HTMLElement>('.is-highlighted')?.dataset.value;
+
+      beforeEach(() => {
+        document.body.innerHTML =
+          '<select id="pointer"><option>One</option><option>Two</option><option>Three</option></select>';
+        select = new Choices('#pointer', { allowHTML: false, shouldSort: false });
+        select.showDropdown();
+      });
+
+      it('highlights the choice that the pointer moves to', () => {
+        move(1, 50);
+        expect(highlighted()).to.equal('Two');
+        move(2, 80);
+        expect(highlighted()).to.equal('Three');
+      });
+
+      it('ignores a choice that appears under a resting pointer', () => {
+        move(1, 50);
+        move(2, 50);
+        expect(highlighted()).to.equal('Two');
+      });
+
+      it('ignores a pointer that was resting before the dropdown opened', () => {
+        document.dispatchEvent(new MouseEvent('mousemove', { clientX: 10, clientY: 50 }));
+        move(1, 50);
+        expect(highlighted()).to.equal('One');
+      });
+    });
+
     describe('_removeItem', () => {
       beforeEach(() => {
         instance._store.dispatch = vi.fn();

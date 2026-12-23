@@ -134,6 +134,8 @@ class Choices {
 
   _wasTap: boolean;
 
+  _pointerPosition?: { x: number; y: number };
+
   _isSearching: boolean;
 
   _hideRequests: Set<number> = new Set();
@@ -300,6 +302,7 @@ class Choices {
     this._onTouchMove = this._onTouchMove.bind(this);
     this._onTouchEnd = this._onTouchEnd.bind(this);
     this._onMouseDown = this._onMouseDown.bind(this);
+    this._onMouseMove = this._onMouseMove.bind(this);
     this._onMouseOver = this._onMouseOver.bind(this);
     this._onFormReset = this._onFormReset.bind(this);
     this._onSelectKey = this._onSelectKey.bind(this);
@@ -1558,6 +1561,10 @@ class Choices {
     documentElement.addEventListener('touchmove', this._onTouchMove, {
       passive: true,
     });
+    // on the document, to know where the pointer is before the dropdown opens under it
+    document.addEventListener('mousemove', this._onMouseMove, {
+      passive: true,
+    });
     this.dropdown.element.addEventListener('mouseover', this._onMouseOver, {
       passive: true,
     });
@@ -1616,6 +1623,7 @@ class Choices {
 
     documentElement.removeEventListener('click', this._onClick);
     documentElement.removeEventListener('touchmove', this._onTouchMove);
+    document.removeEventListener('mousemove', this._onMouseMove);
     this.dropdown.element.removeEventListener('mouseover', this._onMouseOver);
 
     if (this._isSelectOneElement) {
@@ -1964,11 +1972,21 @@ class Choices {
     event.preventDefault();
   }
 
+  _onMouseMove({ clientX, clientY }: Pick<MouseEvent, 'clientX' | 'clientY'>): void {
+    this._pointerPosition = { x: clientX, y: clientY };
+  }
+
   /**
    * Handles mouseover event over this.dropdown
    * @param {MouseEvent} event
    */
-  _onMouseOver({ target }: Pick<MouseEvent, 'target'>): void {
+  _onMouseOver({ target, clientX, clientY }: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): void {
+    // Browsers also fire this when the list renders or scrolls under a pointer which is not moving
+    const position = this._pointerPosition;
+    if (position && position.x === clientX && position.y === clientY) {
+      return;
+    }
+
     if (target instanceof HTMLElement && 'choice' in target.dataset) {
       this._highlightChoice(target);
     }
