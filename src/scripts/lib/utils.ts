@@ -142,6 +142,22 @@ export const unwrapStringForSearch = (s: unknown): string => {
   return `${s}`;
 };
 
+/**
+ * Other combining marks are kept, as they make different words in Hindi, Thai and Japanese, among others.
+ * NFC puts those back together, so that a search does not match only part of a character.
+ */
+export const removeAccents = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFC');
+
+export const normaliseForSearch = (s: unknown, ignoreAccents: boolean): string => {
+  const value = unwrapStringForSearch(s).toLowerCase();
+
+  return ignoreAccents ? removeAccents(value) : value;
+};
+
 export const getChoiceForOutput = (choice: ChoiceFull, keyCode?: number): EventChoice => {
   return {
     id: choice.id,

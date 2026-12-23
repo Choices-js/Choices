@@ -1,5 +1,6 @@
 import { expect, beforeEach } from 'vitest';
-import { DEFAULT_CONFIG } from '../../../src';
+import { DEFAULT_CONFIG, Options } from '../../../src';
+import { Searcher } from '../../../src/scripts/interfaces/search';
 import { cloneObject, unwrapStringForSearch } from '../../../src/scripts/lib/utils';
 import { SearchByFuse } from '../../../src/scripts/search/fuse';
 import { SearchByKMP } from '../../../src/scripts/search/kmp';
@@ -185,6 +186,65 @@ describe('search', () => {
       haystack.forEach((value, index) => {
         expect(results[index].item.value).eq(value.value);
       });
+    });
+  });
+
+  describe('searchIgnoreAccents', () => {
+    const words = ['Café', 'Cafe\u0301 au lait', 'cafe', 'İzmir', 'が', '각', 'की'].map((label) => ({
+      label,
+      value: '',
+    }));
+    const searchers: [string, string, (config: Options) => Searcher<SearchableShape>][] = [
+      ['fuse-full', 'full', (config) => new SearchByFuse<SearchableShape>(config)],
+      ['fuse-basic', 'basic', (config) => new SearchByFuse<SearchableShape>(config)],
+      ['kmp', 'null', (config) => new SearchByKMP<SearchableShape>(config)],
+      ['prefix-filter', 'null', (config) => new SearchByPrefixFilter<SearchableShape>(config)],
+    ];
+
+    searchers.forEach(([name, fuse, create]) => {
+      describe(name, () => {
+        const search = (needle: string, searchIgnoreAccents = true): string[] => {
+          process.env.CHOICES_SEARCH_FUSE = fuse;
+          const searcher = create({ ...options, searchIgnoreAccents, fuseOptions: { threshold: 0 } });
+          searcher.index(words);
+
+          return searcher
+            .search(needle)
+            .map((result) => result.item.label)
+            .sort();
+        };
+        const all = ['cafe', 'Café', 'Cafe\u0301 au lait'].sort();
+
+        it('finds words with and without accents', () => {
+          expect(search('cafe')).toEqual(all);
+          expect(search('CAFÉ')).toEqual(all);
+          expect(search('cafe\u0301')).toEqual(all);
+          expect(search('izmir')).toEqual(['İzmir']);
+        });
+
+        it('keeps marks which are not accents', () => {
+          expect(search('か')).toEqual([]);
+          expect(search('が')).toEqual(['が']);
+          expect(search('가')).toEqual([]);
+          expect(search('각')).toEqual(['각']);
+          expect(search('कि')).toEqual([]);
+        });
+
+        it('can be turned off', () => {
+          expect(search('café', false)).toEqual(['Café']);
+        });
+      });
+    });
+
+    it('uses a custom fuse getFn', () => {
+      const getFn = (obj: SearchableShape): string => `${obj.label} crème`;
+      const searcher = new SearchByFuse<SearchableShape>({
+        ...options,
+        fuseOptions: { threshold: 0, ignoreLocation: true, getFn },
+      });
+      searcher.index(words);
+
+      expect(searcher.search('creme').length).eq(words.length);
     });
   });
 });

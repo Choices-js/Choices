@@ -5,9 +5,12 @@ import { default as FuseBasic } from 'fuse.js/basic';
 import { Options } from '../interfaces/options';
 import { Searcher, SearchResult } from '../interfaces/search';
 import { searchFuse } from '../interfaces/build-flags';
+import { removeAccents } from '../lib/utils';
 
 export class SearchByFuse<T extends object> implements Searcher<T> {
   _fuseOptions: IFuseOptions<T>;
+
+  _ignoreAccents: boolean;
 
   _haystack: T[] = [];
 
@@ -19,6 +22,18 @@ export class SearchByFuse<T extends object> implements Searcher<T> {
       keys: [...config.searchFields],
       includeMatches: true,
     };
+    this._ignoreAccents = config.searchIgnoreAccents;
+
+    if (this._ignoreAccents) {
+      const getFn = this._fuseOptions.getFn || (searchFuse === 'full' ? FuseFull.config.getFn : FuseBasic.config.getFn);
+      const normalise = (value: string): string => (typeof value === 'string' ? removeAccents(value) : value);
+
+      this._fuseOptions.getFn = (obj, path): ReadonlyArray<string> | string => {
+        const value = getFn(obj, path);
+
+        return Array.isArray(value) ? value.map(normalise) : normalise(value as string);
+      };
+    }
   }
 
   index(data: T[]): void {
@@ -46,7 +61,7 @@ export class SearchByFuse<T extends object> implements Searcher<T> {
       }
     }
 
-    const results = this._fuse.search(needle);
+    const results = this._fuse.search(this._ignoreAccents ? removeAccents(needle) : needle);
 
     return results.map((value, i): SearchResult<T> => {
       return {
