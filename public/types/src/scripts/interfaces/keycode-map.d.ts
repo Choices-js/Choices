@@ -1,3 +1,4 @@
+/** @deprecated */
 export declare const KeyCodeMap: {
     readonly TAB_KEY: 9;
     readonly SHIFT_KEY: 16;
