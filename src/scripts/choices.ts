@@ -135,6 +135,8 @@ class Choices {
 
   _isSearching: boolean;
 
+  _hideRequests: Set<number> = new Set();
+
   _placeholderValue: string | null;
 
   _baseId: string;
@@ -365,6 +367,9 @@ class Choices {
       return;
     }
 
+    this._hideRequests.forEach((id) => cancelAnimationFrame(id));
+    this._hideRequests.clear();
+
     this._removeEventListeners();
     this.passedElement.reveal();
     this.containerOuter.unwrap(this.passedElement.element);
@@ -502,13 +507,23 @@ class Choices {
   }
 
   showDropdown(preventInputFocus?: boolean): this {
-    if (this.dropdown.isActive) {
-      return this;
-    }
-
     if (preventInputFocus === undefined) {
       // eslint-disable-next-line no-param-reassign
       preventInputFocus = !this._canSearch;
+    }
+
+    if (this.dropdown.isActive) {
+      if (this._hideRequests.size) {
+        // hideDropdown() was called, but is still waiting for its animation frame
+        this._hideRequests.forEach((id) => cancelAnimationFrame(id));
+        this._hideRequests.clear();
+        this._highlightChoice();
+        if (!preventInputFocus) {
+          this.input.focus();
+        }
+      }
+
+      return this;
     }
 
     // to ensure a virtual keyboard trigger as expected, the focus/animation must be started from the input event and not an animation frame which
@@ -543,7 +558,8 @@ class Choices {
 
     this._removeHighlightedChoices();
 
-    requestAnimationFrame(() => {
+    const request = requestAnimationFrame(() => {
+      this._hideRequests.delete(request);
       this.dropdown.hide();
       this.containerOuter.close();
 
@@ -554,6 +570,7 @@ class Choices {
 
       this.passedElement.triggerEvent(EventType.hideDropdown);
     });
+    this._hideRequests.add(request);
 
     return this;
   }
