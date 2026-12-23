@@ -48,6 +48,7 @@ declare class Choices {
     _highlightPosition: number;
     _wasTap: boolean;
     _isSearching: boolean;
+    _hideRequests: Set<number>;
     _placeholderValue: string | null;
     _baseId: string;
     _direction: HTMLElement['dir'];

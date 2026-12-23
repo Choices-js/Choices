@@ -76,25 +76,12 @@ var EventType = {
     change: 'change',
     choice: 'choice',
     search: 'search',
+    clearChoices: 'clearChoices',
     addItem: 'addItem',
     removeItem: 'removeItem',
     highlightItem: 'highlightItem',
     highlightChoice: 'highlightChoice',
     unhighlightItem: 'unhighlightItem',
-};
-
-var KeyCodeMap = {
-    TAB_KEY: 9,
-    SHIFT_KEY: 16,
-    BACK_KEY: 46,
-    DELETE_KEY: 8,
-    ENTER_KEY: 13,
-    A_KEY: 65,
-    ESC_KEY: 27,
-    UP_KEY: 38,
-    DOWN_KEY: 40,
-    PAGE_UP_KEY: 33,
-    PAGE_DOWN_KEY: 34,
 };
 
 var ObjectsInConfig = ['fuseOptions', 'classNames'];
@@ -2909,6 +2896,7 @@ var Choices = /** @class */ (function () {
         this._hasNonChoicePlaceholder = false;
         this._lastAddedChoiceId = 0;
         this._lastAddedGroupId = 0;
+        this._hideRequests = new Set();
         var defaults = Choices.defaults;
         this.config = __assign(__assign(__assign({}, defaults.allOptions), defaults.options), userConfig);
         ObjectsInConfig.forEach(function (key) {
@@ -3091,6 +3079,8 @@ var Choices = /** @class */ (function () {
         if (!this.initialised) {
             return;
         }
+        this._hideRequests.forEach(function (id) { return cancelAnimationFrame(id); });
+        this._hideRequests.clear();
         this._removeEventListeners();
         this.passedElement.reveal();
         this.containerOuter.unwrap(this.passedElement.element);
@@ -3211,12 +3201,21 @@ var Choices = /** @class */ (function () {
     };
     Choices.prototype.showDropdown = function (preventInputFocus) {
         var _this = this;
-        if (this.dropdown.isActive) {
-            return this;
-        }
         if (preventInputFocus === undefined) {
             // eslint-disable-next-line no-param-reassign
             preventInputFocus = !this._canSearch;
+        }
+        if (this.dropdown.isActive) {
+            if (this._hideRequests.size) {
+                // hideDropdown() was called, but is still waiting for its animation frame
+                this._hideRequests.forEach(function (id) { return cancelAnimationFrame(id); });
+                this._hideRequests.clear();
+                this._highlightChoice();
+                if (!preventInputFocus) {
+                    this.input.focus();
+                }
+            }
+            return this;
         }
         // to ensure a virtual keyboard trigger as expected, the focus/animation must be started from the input event and not an animation frame which
         this.dropdown.show();
@@ -3241,7 +3240,8 @@ var Choices = /** @class */ (function () {
             return this;
         }
         this._removeHighlightedChoices();
-        requestAnimationFrame(function () {
+        var request = requestAnimationFrame(function () {
+            _this._hideRequests.delete(request);
             _this.dropdown.hide();
             _this.containerOuter.close();
             if (!preventInputBlur && _this._canSearch) {
@@ -3250,6 +3250,7 @@ var Choices = /** @class */ (function () {
             }
             _this.passedElement.triggerEvent(EventType.hideDropdown);
         });
+        this._hideRequests.add(request);
         return this;
     };
     Choices.prototype.getValue = function (valueOnly) {
@@ -3548,6 +3549,7 @@ var Choices = /** @class */ (function () {
         });
         // @todo integrate with Store
         this._searcher.reset();
+        this.passedElement.triggerEvent(EventType.clearChoices);
         return this;
     };
     Choices.prototype.clearStore = function (clearOptions) {
@@ -4035,7 +4037,7 @@ var Choices = /** @class */ (function () {
         return canAddItem;
     };
     Choices.prototype._searchChoices = function (value) {
-        var newValue = value.trim().replace(/\s{2,}/, ' ');
+        var newValue = value.trim().replace(/\s{2,}/g, ' ');
         // signal input didn't change search
         if (!newValue.length || newValue === this._currentValue) {
             return null;
@@ -4155,7 +4157,7 @@ var Choices = /** @class */ (function () {
         this.input.removeEventListeners();
     };
     Choices.prototype._onKeyDown = function (event) {
-        var keyCode = event.keyCode;
+        var key = event.key;
         var hasActiveDropdown = this.dropdown.isActive;
         /*
         See:
@@ -4192,11 +4194,7 @@ var Choices = /** @class */ (function () {
           We do not show the dropdown if focusing out with esc or navigating through input fields.
           An activated search can still be opened with any other key.
          */
-        if (!this._isTextElement &&
-            !hasActiveDropdown &&
-            keyCode !== KeyCodeMap.ESC_KEY &&
-            keyCode !== KeyCodeMap.TAB_KEY &&
-            keyCode !== KeyCodeMap.SHIFT_KEY) {
+        if (!this._isTextElement && !hasActiveDropdown && key !== 'Escape' && key !== 'Tab' && key !== 'Shift') {
             this.showDropdown();
             if (!this.input.isFocussed && wasPrintableChar) {
                 /*
@@ -4211,20 +4209,22 @@ var Choices = /** @class */ (function () {
                 }
             }
         }
-        switch (keyCode) {
-            case KeyCodeMap.A_KEY:
+        switch (key) {
+            case 'a':
+            case 'A':
                 return this._onSelectKey(event, this.itemList.element.hasChildNodes());
-            case KeyCodeMap.ENTER_KEY:
+            case 'Enter':
                 return this._onEnterKey(event, hasActiveDropdown);
-            case KeyCodeMap.ESC_KEY:
+            case 'Escape':
+            case 'Esc':
                 return this._onEscapeKey(event, hasActiveDropdown);
-            case KeyCodeMap.UP_KEY:
-            case KeyCodeMap.PAGE_UP_KEY:
-            case KeyCodeMap.DOWN_KEY:
-            case KeyCodeMap.PAGE_DOWN_KEY:
+            case 'ArrowUp':
+            case 'PageUp':
+            case 'ArrowDown':
+            case 'PageDown':
                 return this._onDirectionKey(event, hasActiveDropdown);
-            case KeyCodeMap.DELETE_KEY:
-            case KeyCodeMap.BACK_KEY:
+            case 'Delete':
+            case 'Backspace':
                 return this._onDeleteKey(event, this._store.items, this.input.isFocussed);
         }
     };
@@ -4328,17 +4328,19 @@ var Choices = /** @class */ (function () {
         }
     };
     Choices.prototype._onDirectionKey = function (event, hasActiveDropdown) {
-        var keyCode = event.keyCode;
+        var key = event.key;
         // If up or down key is pressed, traverse through options
         if (hasActiveDropdown || this._isSelectOneElement) {
             this.showDropdown();
             this._canSearch = false;
-            var directionInt = keyCode === KeyCodeMap.DOWN_KEY || keyCode === KeyCodeMap.PAGE_DOWN_KEY ? 1 : -1;
-            var skipKey = event.metaKey || keyCode === KeyCodeMap.PAGE_DOWN_KEY || keyCode === KeyCodeMap.PAGE_UP_KEY;
+            var directionInt = key === 'ArrowDown' || key === 'PageDown' ? 1 : -1;
+            var skipKey = event.metaKey || key === 'PageDown' || key === 'PageUp';
             var nextEl = void 0;
             if (skipKey) {
                 if (directionInt > 0) {
-                    nextEl = this.dropdown.element.querySelector("".concat(selectableChoiceIdentifier, ":last-of-type"));
+                    // not `:last-of-type`, which matches nothing if the last element in the list is not selectable
+                    var selectable = this.dropdown.element.querySelectorAll(selectableChoiceIdentifier);
+                    nextEl = selectable[selectable.length - 1] || null;
                 }
                 else {
                     nextEl = this.dropdown.element.querySelector(selectableChoiceIdentifier);
@@ -4740,6 +4742,17 @@ var Choices = /** @class */ (function () {
         containerOuter.element.appendChild(dropdownElement);
         containerInner.element.appendChild(this.itemList.element);
         dropdownElement.appendChild(this.choiceList.element);
+        if (this._isSelectElement && this.config.searchEnabled) {
+            var list = this.choiceList.element;
+            list.id = list.id || "".concat(this._baseId, "-listbox");
+            containerOuter.element.setAttribute('aria-controls', list.id);
+            containerOuter.element.setAttribute('aria-haspopup', 'listbox');
+            this.input.element.setAttribute('aria-controls', list.id);
+            this.input.element.setAttribute('aria-haspopup', 'listbox');
+            if (this.config.labelId) {
+                list.setAttribute('aria-labelledby', this.config.labelId);
+            }
+        }
         if (this._isSelectOneElement) {
             this.input.placeholder = this.config.searchPlaceholderValue || '';
             if (this.config.searchEnabled) {
@@ -4778,7 +4791,9 @@ var Choices = /** @class */ (function () {
              *
              * Otherwise we pre-select the first enabled choice in the array ("select-one" only)
              */
-            var noSelectedChoices = choices.findIndex(function (choice) { return choice.selected; }) === -1;
+            var noSelectedChoices = !choices.some(function (choice) {
+                return 'choices' in choice ? choice.choices.some(function (groupChoice) { return groupChoice.selected; }) : choice.selected;
+            });
             if (noSelectedChoices) {
                 choices.some(function (choice) {
                     if (choice.disabled || 'choices' in choice) {
