@@ -131,11 +131,15 @@ export const unwrapStringForEscaped = (s?: StringUntrusted | StringPreEscaped | 
 };
 
 export const unwrapStringForSearch = (s: unknown): string => {
-  if (typeof s === 'object' && s !== null) {
+  if (s === null || s === undefined) {
+    return '';
+  }
+
+  if (typeof s === 'object') {
     return unwrapStringForRaw(s as StringUntrusted | StringPreEscaped);
   }
 
-  return s === null || s === undefined ? '' : `${s}`;
+  return `${s}`;
 };
 
 export const getChoiceForOutput = (choice: ChoiceFull, keyCode?: number): EventChoice => {
