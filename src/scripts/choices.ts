@@ -367,6 +367,9 @@ class Choices {
       return;
     }
 
+    this._hideRequests.forEach((id) => cancelAnimationFrame(id));
+    this._hideRequests.clear();
+
     this._removeEventListeners();
     this.passedElement.reveal();
     this.containerOuter.unwrap(this.passedElement.element);
