@@ -757,6 +757,42 @@ describe('choices', () => {
       });
     });
 
+    describe('showDropdown before hideDropdown has finished', () => {
+      const nextFrame = (): Promise<void> =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => resolve());
+        });
+      let select: Choices;
+
+      beforeEach(async () => {
+        document.body.innerHTML =
+          '<select id="reopen"><option value="1">One</option><option value="2">Two</option></select>';
+        select = new Choices('#reopen', { allowHTML: false });
+        select.showDropdown();
+        await nextFrame();
+      });
+
+      it('leaves the dropdown open with a highlighted choice', async () => {
+        select.hideDropdown();
+        select.showDropdown();
+        await nextFrame();
+
+        expect(select.dropdown.isActive).to.equal(true);
+        expect(select.containerOuter.isOpen).to.equal(true);
+        expect(select.dropdown.element.querySelectorAll('.is-highlighted').length).to.equal(1);
+      });
+
+      it('closes when hideDropdown is called last', async () => {
+        select.hideDropdown();
+        select.showDropdown();
+        select.hideDropdown();
+        await nextFrame();
+
+        expect(select.dropdown.isActive).to.equal(false);
+        expect(select.containerOuter.isOpen).to.equal(false);
+      });
+    });
+
     describe('highlightItem', () => {
       let passedElementTriggerEventStub: Mock;
       let storeDispatchSpy: Mock<(action: AnyAction) => void>;
