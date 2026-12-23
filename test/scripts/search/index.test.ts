@@ -1,6 +1,6 @@
 import { expect, beforeEach } from 'vitest';
 import { DEFAULT_CONFIG } from '../../../src';
-import { cloneObject } from '../../../src/scripts/lib/utils';
+import { cloneObject, unwrapStringForSearch } from '../../../src/scripts/lib/utils';
 import { SearchByFuse } from '../../../src/scripts/search/fuse';
 import { SearchByKMP } from '../../../src/scripts/search/kmp';
 import { SearchByPrefixFilter } from '../../../src/scripts/search/prefix-filter';
@@ -23,6 +23,22 @@ describe('search', () => {
     { label: 'One', value: 1 },
     { label: { escaped: 'Fish &amp; Chips', raw: 'Fish & Chips' }, value: 'fish' },
   ] as unknown as SearchableShape[];
+
+  describe('unwrapStringForSearch', () => {
+    it('unwrap null', () => {
+      expect(unwrapStringForSearch(null)).eq('');
+      expect(unwrapStringForSearch(undefined)).eq('');
+    });
+    it('unwrap undefined', () => {
+      expect(unwrapStringForSearch(undefined)).eq('');
+    });
+    it('unwrap string', () => {
+      expect(unwrapStringForSearch('1')).eq('1');
+    });
+    it('unwrap number', () => {
+      expect(unwrapStringForSearch(1)).eq('1');
+    });
+  });
 
   describe('fuse-full', () => {
     let searcher: SearchByFuse<SearchableShape>;
