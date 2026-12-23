@@ -1033,6 +1033,14 @@ example.passedElement.element.addEventListener(
 **Usage:** Triggered when a choice from the dropdown is highlighted.
 The `el` argument is choices.passedElement object that was affected.
 
+### clearChoices
+
+**Payload:** -
+
+**Input types affected:** `text`, `select-one`, `select-multiple`
+
+**Usage:** Triggered when all choices are removed
+
 ## Methods
 
 Methods can be called either directly or by chaining:
