@@ -1802,7 +1802,8 @@ class Choices {
       return;
     }
 
-    if (!this._canAddItems()) {
+    // without a highlighted choice, the text can only be for a new one
+    if (!this._canAddItems() || !this._canAddUserChoices) {
       return;
     }
 
@@ -1810,10 +1811,6 @@ class Choices {
     this._store.withTxn(() => {
       addedItem = this._findAndSelectChoiceByValue(value, true);
       if (!addedItem) {
-        if (!this._canAddUserChoices) {
-          return;
-        }
-
         if (!this._canCreateItem(value)) {
           return;
         }
