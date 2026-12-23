@@ -2206,6 +2206,50 @@ describe('choices', () => {
     });
   });
 
+  describe('selected option inside an optgroup', () => {
+    const build = (html: string): HTMLSelectElement => {
+      document.body.innerHTML = `<select id="grouped">${html}</select>`;
+      const select = document.querySelector<HTMLSelectElement>('#grouped') as HTMLSelectElement;
+      instance = new Choices(select, { allowHTML: false });
+
+      return select;
+    };
+
+    it('keeps the selection when an ungrouped option follows the group', () => {
+      const select = build(`
+        <optgroup label="Group"><option value="a">A</option><option value="b" selected>B</option></optgroup>
+        <option value="x">X</option>
+      `);
+
+      expect(instance.getValue(true)).to.equal('b');
+      expect(select.value).to.equal('b');
+    });
+
+    it('keeps the selection when an ungrouped option precedes the group', () => {
+      const select = build(`
+        <option value="x">X</option>
+        <optgroup label="Group"><option value="b" selected>B</option></optgroup>
+      `);
+
+      expect(instance.getValue(true)).to.equal('b');
+      expect(select.value).to.equal('b');
+      expect(select.selectedOptions.length).to.equal(1);
+    });
+
+    it('still selects the first enabled ungrouped option when nothing is selected', () => {
+      document.body.innerHTML = '<select id="grouped"></select>';
+      instance = new Choices('#grouped', {
+        allowHTML: false,
+        choices: [
+          { label: 'Group', choices: [{ value: 'a', label: 'A' }] },
+          { value: 'x', label: 'X' },
+        ],
+      });
+
+      expect(instance.getValue(true)).to.equal('x');
+    });
+  });
+
   describe('private methods', () => {
     describe('_generatePlaceholderValue', () => {
       describe('select element', () => {

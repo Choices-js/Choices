@@ -2368,7 +2368,9 @@ class Choices {
        *
        * Otherwise we pre-select the first enabled choice in the array ("select-one" only)
        */
-      const noSelectedChoices = choices.findIndex((choice: ChoiceFull) => choice.selected) === -1;
+      const noSelectedChoices = !choices.some((choice) =>
+        'choices' in choice ? choice.choices.some((groupChoice) => groupChoice.selected) : choice.selected,
+      );
       if (noSelectedChoices) {
         choices.some((choice) => {
           if (choice.disabled || 'choices' in choice) {
