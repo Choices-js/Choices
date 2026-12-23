@@ -33,7 +33,7 @@ test.describe('Empty multiple-select layout (#1368)', () => {
     const group = page.getByTestId('search');
     const list = group.locator('.choices__list--multiple');
     const input = group.locator('input[type="search"]');
-    expect(await list.evaluate((element) => getComputedStyle(element, '::before').content)).toBe('none');
+    expect(await list.evaluate((element) => getComputedStyle(element, '::before').content)).toBe('""');
     await input.fill('Alpha');
     await group.locator('.choices__list--dropdown [data-choice-selectable]').first().click();
     await expect(list.locator('.choices__item')).toHaveCount(1);

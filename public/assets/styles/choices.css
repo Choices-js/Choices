@@ -148,6 +148,12 @@
   padding-left: 0;
   list-style: none;
 }
+.choices__list:empty::before {
+  content: "";
+  display: inline-block;
+  height: 1lh;
+}
+
 .choices__list--single {
   display: inline-block;
   padding: var(--choices-list-single-padding, 4px 16px 4px 4px);
@@ -163,11 +169,6 @@
 
 .choices__list--multiple {
   display: inline;
-}
-.choices__list--multiple:empty:last-child::before {
-  content: "";
-  display: inline-block;
-  height: 1lh;
 }
 .choices__list--multiple .choices__item {
   display: inline-block;
