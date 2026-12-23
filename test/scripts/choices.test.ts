@@ -2262,6 +2262,27 @@ describe('choices', () => {
         });
       });
 
+      describe('page down key in the dropdown', () => {
+        it.each([
+          ['a disabled choice', '<option value="3" disabled>Three</option>'],
+          ['nothing', ''],
+        ])('highlights the last selectable choice when it is followed by %s', (_, lastOption) => {
+          document.body.innerHTML = `
+            <select id="page-down">
+              <option value="0">Zero</option><option value="1">One</option><option value="2">Two</option>${lastOption}
+            </select>`;
+          const select = new Choices('#page-down', { allowHTML: false, shouldSort: false });
+          select.showDropdown();
+          select._onDirectionKey(
+            new KeyboardEvent('keydown', { key: 'PageDown', keyCode: KeyCodeMap.PAGE_DOWN_KEY }),
+            true,
+          );
+
+          const highlighted = select.dropdown.element.querySelectorAll('.is-highlighted');
+          expect(Array.from(highlighted).map((el) => el.textContent?.trim())).to.deep.equal(['Two']);
+        });
+      });
+
       describe('select key', () => {
         it(`calls _onSelectKey with the expected arguments`, () => {
           const event = {
