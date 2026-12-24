@@ -2014,10 +2014,20 @@ describe('choices', () => {
           expect(output).to.deep.equal(instance);
         });
 
-        it('triggers event with item value', () => {
-          expect(triggerChangeStub).callCount(2);
-          expect(triggerChangeStub).toHaveBeenNthCalledWith(1, items[0].value);
-          expect(triggerChangeStub).toHaveBeenNthCalledWith(2, items[1].value);
+        it('triggers a single change event with the last removed item value', () => {
+          expect(triggerChangeStub).callCount(1);
+          expect(triggerChangeStub).toHaveBeenCalledWith(items[items.length - 1].value);
+        });
+      });
+
+      describe('when no items are highlighted', () => {
+        beforeEach(() => {
+          vi.spyOn(instance._store, 'highlightedActiveItems', 'get').mockImplementation(() => []);
+          output = instance.removeHighlightedItems(true);
+        });
+
+        it('does not trigger a change event', () => {
+          expect(triggerChangeStub).not.toHaveBeenCalled();
         });
       });
     });
