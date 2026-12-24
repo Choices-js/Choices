@@ -1237,9 +1237,12 @@ example.setChoices(
 
 **Usage:** Get value(s) of input (i.e. inputted items (text) or selected choices (select)). Optionally pass an argument of `true` to only return values rather than value objects.
 
+**Note:** `getValue` returns the values from the specific `Choices` instance it is called on. Save the instance in a variable when you initialise Choices so you can call `getValue` on it later. Initialising Choices again on an element that already has an instance, or creating a new `Choices` instance, will not give you access to the existing values.
+
 **Example:**
 
 ```js
+// Keep a reference to the Choices instance so you can call methods on it later
 const example = new Choices(element);
 const values = example.getValue(true); // returns ['value 1', 'value 2'];
 const valueArray = example.getValue(); // returns [{ active: true, choiceId: 1, highlighted: false, id: 1, label: 'Label 1', value: 'Value 1'},  { active: true, choiceId: 2, highlighted: false, id: 2, label: 'Label 2', value: 'Value 2'}];
