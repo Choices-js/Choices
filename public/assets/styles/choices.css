@@ -218,6 +218,17 @@
 .is-active.choices__list--dropdown, .is-active.choices__list[aria-expanded] {
   display: block;
 }
+[popover].choices__list--dropdown, [popover].choices__list[aria-expanded] {
+  position: fixed;
+  right: auto;
+  box-sizing: border-box;
+  padding: 0;
+  color: inherit;
+}
+[popover].is-active.choices__list--dropdown, [popover].is-active.choices__list[aria-expanded] {
+  display: flex;
+  flex-direction: column;
+}
 .is-open .choices__list--dropdown, .is-open .choices__list[aria-expanded] {
   border-color: color-mix(in srgb, var(--choices-keyline-color, #ddd) 85%, var(--choices-darken, black));
 }
@@ -227,6 +238,10 @@
   margin-top: 0;
   margin-bottom: -1px;
   border-radius: 0.25rem 0.25rem 0 0;
+}
+.is-flipped [popover].choices__list--dropdown, .is-flipped [popover].choices__list[aria-expanded] {
+  margin-top: 1px;
+  transform: translateY(-100%);
 }
 .choices__list--dropdown .choices__list, .choices__list[aria-expanded] .choices__list {
   position: relative;
