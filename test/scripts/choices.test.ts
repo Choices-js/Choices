@@ -824,6 +824,58 @@ describe('choices', () => {
       });
     });
 
+    describe('leaving a search unfinished', () => {
+      const nextFrame = (): Promise<void> =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => resolve());
+        });
+      const setup = async (config: Partial<Options> = {}): Promise<Choices> => {
+        document.body.innerHTML = '<select id="leave"><option>One</option><option>Two</option></select>';
+        const select = new Choices('#leave', { allowHTML: false, searchFields: ['label'], ...config });
+        select.showDropdown();
+        select.input.value = 'Tw';
+        select.input.element.dispatchEvent(new Event('input'));
+        await nextFrame();
+
+        return select;
+      };
+      const listed = (select: Choices): number =>
+        select.choiceList.element.querySelectorAll('[data-choice-selectable]:not(.add-choice)').length;
+
+      it('clears the search when the dropdown hides', async () => {
+        const select = await setup();
+        expect(listed(select)).to.equal(1);
+
+        select.hideDropdown();
+        await nextFrame();
+
+        expect(select.input.value).to.equal('');
+        expect(listed(select)).to.equal(2);
+      });
+
+      it('keeps the text when it may be meant as a new choice', async () => {
+        const select = await setup({ addChoices: true });
+
+        select.hideDropdown();
+        await nextFrame();
+
+        expect(select.input.value).to.equal('Tw');
+      });
+
+      [false, true].forEach((addChoices) => {
+        it(`clears the search on escape when addChoices is ${addChoices}`, async () => {
+          const select = await setup({ addChoices });
+
+          select.input.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          await nextFrame();
+
+          expect(select.dropdown.isActive).to.equal(false);
+          expect(select.input.value).to.equal('');
+          expect(listed(select)).to.equal(2);
+        });
+      });
+    });
+
     describe('highlightItem', () => {
       let passedElementTriggerEventStub: Mock;
       let storeDispatchSpy: Mock<(action: AnyAction) => void>;

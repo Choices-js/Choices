@@ -557,6 +557,11 @@ class Choices {
       return this;
     }
 
+    // otherwise the list is still filtered the next time it opens, but keep text which may be meant as a new choice
+    if (this._isSelectElement && !this._canAddUserChoices && this.input.value) {
+      this.clearInput();
+    }
+
     this._removeHighlightedChoices();
 
     const request = requestAnimationFrame(() => {
@@ -1841,7 +1846,8 @@ class Choices {
     if (hasActiveDropdown) {
       event.stopPropagation();
       this.hideDropdown(true);
-      this._stopSearch();
+      // some browsers clear a search input on escape, and others leave the text
+      this.clearInput();
       this.containerOuter.element.focus();
     }
   }
