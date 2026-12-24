@@ -12,6 +12,13 @@ export declare const strToEl: (str: string) => Element;
 export declare const resolveStringFunction: (fn: Types.StringFunction | string) => string;
 export declare const unwrapStringForRaw: (s?: StringUntrusted | StringPreEscaped | string) => string;
 export declare const unwrapStringForEscaped: (s?: StringUntrusted | StringPreEscaped | string) => string;
+export declare const unwrapStringForSearch: (s: unknown) => string;
+/**
+ * Other combining marks are kept, as they make different words in Hindi, Thai and Japanese, among others.
+ * NFC puts those back together, so that a search does not match only part of a character.
+ */
+export declare const removeAccents: (s: string) => string;
+export declare const normaliseForSearch: (s: unknown, ignoreAccents: boolean) => string;
 export declare const getChoiceForOutput: (choice: ChoiceFull, keyCode?: number) => EventChoice;
 export declare const resolveNoticeFunction: (fn: Types.NoticeStringFunction | string, value: StringUntrusted | StringPreEscaped | string, item?: EventChoice) => string;
 export declare const escapeForTemplate: (allowHTML: boolean, s: StringUntrusted | StringPreEscaped | string) => string;

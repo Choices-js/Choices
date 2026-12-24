@@ -4,6 +4,7 @@ import { Options } from '../interfaces/options';
 import { Searcher, SearchResult } from '../interfaces/search';
 export declare class SearchByFuse<T extends object> implements Searcher<T> {
     _fuseOptions: IFuseOptions<T>;
+    _ignoreAccents: boolean;
     _haystack: T[];
     _fuse: FuseFull<T> | FuseBasic<T> | undefined;
     constructor(config: Options);

@@ -47,6 +47,10 @@ declare class Choices {
     _isScrollingOnIe: boolean;
     _highlightPosition: number;
     _wasTap: boolean;
+    _pointerPosition?: {
+        x: number;
+        y: number;
+    };
     _isSearching: boolean;
     _hideRequests: Set<number>;
     _placeholderValue: string | null;
@@ -188,11 +192,12 @@ declare class Choices {
      * Handles mousedown event in capture mode for containetOuter.element
      */
     _onMouseDown(event: MouseEvent): void;
+    _onMouseMove({ clientX, clientY }: Pick<MouseEvent, 'clientX' | 'clientY'>): void;
     /**
      * Handles mouseover event over this.dropdown
      * @param {MouseEvent} event
      */
-    _onMouseOver({ target }: Pick<MouseEvent, 'target'>): void;
+    _onMouseOver({ target, clientX, clientY }: Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>): void;
     _onClick({ target }: Pick<MouseEvent, 'target'>): void;
     _onFocus({ target }: Pick<FocusEvent, 'target'>): void;
     _onBlur({ target }: Pick<FocusEvent, 'target'>): void;
@@ -201,6 +206,11 @@ declare class Choices {
         target: HTMLInputElement | HTMLSelectElement;
     }): void;
     _onInvalid(): void;
+    /**
+     * The element which gets the focus in place of the passed element, while the dropdown is closed
+     */
+    get _focusableElement(): HTMLElement;
+    _setAriaInvalid(failedValidation: boolean): void;
     /**
      * Removes any highlighted choice options
      */

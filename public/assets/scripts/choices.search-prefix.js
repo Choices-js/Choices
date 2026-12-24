@@ -235,6 +235,20 @@
         }
         return "".concat(s);
     };
+    /**
+     * Other combining marks are kept, as they make different words in Hindi, Thai and Japanese, among others.
+     * NFC puts those back together, so that a search does not match only part of a character.
+     */
+    var removeAccents = function (s) {
+        return s
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .normalize('NFC');
+    };
+    var normaliseForSearch = function (s, ignoreAccents) {
+        var value = unwrapStringForSearch(s).toLowerCase();
+        return ignoreAccents ? removeAccents(value) : value;
+    };
     var getChoiceForOutput = function (choice, keyCode) {
         return {
             id: choice.id,
@@ -243,6 +257,7 @@
             labelDescription: unwrapStringForRaw(choice.labelDescription),
             customProperties: choice.customProperties,
             disabled: choice.disabled,
+            hidden: choice.hidden,
             active: choice.active,
             label: choice.label,
             placeholder: choice.placeholder,
@@ -830,6 +845,7 @@
                 label: unwrapStringForRaw(group.label) || group.value,
                 active: !!choices.length,
                 disabled: !!group.disabled,
+                hidden: !!group.hidden,
                 choices: choices,
             };
             return result_2;
@@ -845,6 +861,7 @@
             active: coerceBool(choice.active),
             selected: coerceBool(choice.selected, false),
             disabled: coerceBool(choice.disabled, false),
+            hidden: coerceBool(choice.hidden, false),
             placeholder: coerceBool(choice.placeholder, false),
             highlighted: false,
             labelClass: stringToHtmlClass(choice.labelClass),
@@ -926,6 +943,7 @@
                 // this returns true if nothing is selected on initial load, which will break placeholder support
                 selected: this.extractPlaceholder ? option.selected : option.hasAttribute('selected'),
                 disabled: option.disabled,
+                hidden: option.hidden,
                 highlighted: false,
                 placeholder: this.extractPlaceholder && (!option.value || option.hasAttribute('placeholder')),
                 labelClass: typeof option.dataset.labelClass !== 'undefined' ? stringToHtmlClass(option.dataset.labelClass) : undefined,
@@ -945,6 +963,7 @@
                 element: optgroup,
                 active: !!choices.length,
                 disabled: optgroup.disabled,
+                hidden: optgroup.hidden,
                 choices: choices,
             };
         };
@@ -1009,6 +1028,7 @@
         searchFloor: 1,
         searchResultLimit: 4,
         searchFields: ['label', 'value'],
+        searchIgnoreAccents: true,
         position: 'auto',
         resetScrollPosition: true,
         shouldSort: true,
@@ -1330,11 +1350,11 @@
         });
         Object.defineProperty(Store.prototype, "searchableChoices", {
             /**
-             * Get choices that can be searched (excluding placeholders or disabled choices)
+             * Get choices that can be searched (excluding placeholders, hidden or disabled choices)
              */
             get: function () {
                 var context = this._context;
-                return this.choices.filter(function (choice) { return !choice.placeholder && (context.searchDisabledChoices || !choice.disabled); });
+                return this.choices.filter(function (choice) { return !choice.placeholder && !choice.hidden && (context.searchDisabledChoices || !choice.disabled); });
             },
             enumerable: false,
             configurable: true
@@ -1393,6 +1413,7 @@
         function SearchByPrefixFilter(config) {
             this._haystack = [];
             this._fields = config.searchFields;
+            this._ignoreAccents = config.searchIgnoreAccents;
         }
         SearchByPrefixFilter.prototype.index = function (data) {
             this._haystack = data;
@@ -1408,10 +1429,11 @@
             if (!fields || !fields.length || !_needle) {
                 return [];
             }
-            var needle = _needle.toLowerCase();
+            var ignoreAccents = this._ignoreAccents;
+            var needle = normaliseForSearch(_needle, ignoreAccents);
             return this._haystack
                 .filter(function (obj) {
-                return fields.some(function (field) { return field in obj && unwrapStringForSearch(obj[field]).toLowerCase().startsWith(needle); });
+                return fields.some(function (field) { return field in obj && normaliseForSearch(obj[field], ignoreAccents).startsWith(needle); });
             })
                 .map(function (value, index) {
                 return {
@@ -1727,6 +1749,7 @@
             var opt = new Option(labelValue, choice.value, false, choice.selected);
             assignCustomProperties(opt, choice, true);
             opt.disabled = choice.disabled;
+            opt.hidden = !!choice.hidden;
             if (choice.selected) {
                 opt.setAttribute('selected', '');
             }
@@ -1869,6 +1892,7 @@
             this._onTouchMove = this._onTouchMove.bind(this);
             this._onTouchEnd = this._onTouchEnd.bind(this);
             this._onMouseDown = this._onMouseDown.bind(this);
+            this._onMouseMove = this._onMouseMove.bind(this);
             this._onMouseOver = this._onMouseOver.bind(this);
             this._onFormReset = this._onFormReset.bind(this);
             this._onSelectKey = this._onSelectKey.bind(this);
@@ -2100,6 +2124,10 @@
             var _this = this;
             if (!this.dropdown.isActive) {
                 return this;
+            }
+            // otherwise the list is still filtered the next time it opens, but keep text which may be meant as a new choice
+            if (this._isSelectElement && !this._canAddUserChoices && this.input.value) {
+                this.clearInput();
             }
             this._removeHighlightedChoices();
             var request = requestAnimationFrame(function () {
@@ -2475,6 +2503,7 @@
             var renderableChoices = function (choices) {
                 return choices.filter(function (choice) {
                     return !choice.placeholder &&
+                        !choice.hidden &&
                         (isSearching
                             ? (config.searchRenderSelectedChoices || !choice.selected) && !!choice.rank
                             : config.renderSelectedChoices || !choice.selected);
@@ -2516,7 +2545,7 @@
                 }
                 if (!this._hasNonChoicePlaceholder && !isSearching && this._isSelectOneElement) {
                     // If we have a placeholder choice along with groups
-                    renderChoices(activeChoices.filter(function (choice) { return choice.placeholder && !choice.group; }), false);
+                    renderChoices(activeChoices.filter(function (choice) { return choice.placeholder && !choice.hidden && !choice.group; }), false);
                 }
                 // If we have grouped options
                 if (activeGroups.length && !isSearching) {
@@ -2525,7 +2554,7 @@
                     }
                     // render Choices without group first, regardless of sort, otherwise they won't be distinguishable
                     // from the last group
-                    renderChoices(activeChoices.filter(function (choice) { return !choice.placeholder && !choice.group; }), false);
+                    renderChoices(activeChoices.filter(function (choice) { return !choice.placeholder && !choice.hidden && !choice.group; }), false);
                     activeGroups.forEach(function (group) {
                         var groupChoices = renderableChoices(group.choices);
                         if (groupChoices.length) {
@@ -2952,6 +2981,10 @@
             documentElement.addEventListener('touchmove', this._onTouchMove, {
                 passive: true,
             });
+            // on the document, to know where the pointer is before the dropdown opens under it
+            document.addEventListener('mousemove', this._onMouseMove, {
+                passive: true,
+            });
             this.dropdown.element.addEventListener('mouseover', this._onMouseOver, {
                 passive: true,
             });
@@ -3000,6 +3033,7 @@
             outerElement.removeEventListener('mousedown', this._onMouseDown, true);
             documentElement.removeEventListener('click', this._onClick);
             documentElement.removeEventListener('touchmove', this._onTouchMove);
+            document.removeEventListener('mousemove', this._onMouseMove);
             this.dropdown.element.removeEventListener('mouseover', this._onMouseOver);
             if (this._isSelectOneElement) {
                 outerElement.removeEventListener('focus', this._onFocus);
@@ -3154,16 +3188,14 @@
                 this.hideDropdown(true);
                 return;
             }
-            if (!this._canAddItems()) {
+            // without a highlighted choice, the text can only be for a new one
+            if (!this._canAddItems() || !this._canAddUserChoices) {
                 return;
             }
             var addedItem = false;
             this._store.withTxn(function () {
                 addedItem = _this._findAndSelectChoiceByValue(value, true);
                 if (!addedItem) {
-                    if (!_this._canAddUserChoices) {
-                        return;
-                    }
                     if (!_this._canCreateItem(value)) {
                         return;
                     }
@@ -3185,7 +3217,8 @@
             if (hasActiveDropdown) {
                 event.stopPropagation();
                 this.hideDropdown(true);
-                this._stopSearch();
+                // some browsers clear a search input on escape, and others leave the text
+                this.clearInput();
                 this.containerOuter.element.focus();
             }
         };
@@ -3293,12 +3326,21 @@
             }
             event.preventDefault();
         };
+        Choices.prototype._onMouseMove = function (_a) {
+            var clientX = _a.clientX, clientY = _a.clientY;
+            this._pointerPosition = { x: clientX, y: clientY };
+        };
         /**
          * Handles mouseover event over this.dropdown
          * @param {MouseEvent} event
          */
         Choices.prototype._onMouseOver = function (_a) {
-            var target = _a.target;
+            var target = _a.target, clientX = _a.clientX, clientY = _a.clientY;
+            // Browsers also fire this when the list renders or scrolls under a pointer which is not moving
+            var position = this._pointerPosition;
+            if (position && position.x === clientX && position.y === clientY) {
+                return;
+            }
             if (target instanceof HTMLElement && 'choice' in target.dataset) {
                 this._highlightChoice(target);
             }
@@ -3404,9 +3446,32 @@
                 return;
             }
             this.containerOuter.removeInvalidState();
+            this._setAriaInvalid(false);
         };
         Choices.prototype._onInvalid = function () {
             this.containerOuter.addInvalidState();
+            this._setAriaInvalid(true);
+        };
+        Object.defineProperty(Choices.prototype, "_focusableElement", {
+            /**
+             * The element which gets the focus in place of the passed element, while the dropdown is closed
+             */
+            get: function () {
+                var usesInput = this._isTextElement || (this._isSelectMultipleElement && this.config.searchEnabled);
+                return usesInput ? this.input.element : this.containerOuter.element;
+            },
+            enumerable: false,
+            configurable: true
+        });
+        Choices.prototype._setAriaInvalid = function (failedValidation) {
+            // the passed element may have an error of its own, such as one found by the server
+            var value = failedValidation ? 'true' : this.passedElement.element.getAttribute('aria-invalid');
+            if (value) {
+                this._focusableElement.setAttribute('aria-invalid', value);
+            }
+            else {
+                this._focusableElement.removeAttribute('aria-invalid');
+            }
         };
         /**
          * Removes any highlighted choice options
@@ -3535,6 +3600,9 @@
                 if (group.disabled) {
                     item.disabled = true;
                 }
+                if (group.hidden) {
+                    item.hidden = true;
+                }
                 _this._addChoice(item, withEvents);
             });
         };
@@ -3615,6 +3683,15 @@
                     list.setAttribute('aria-labelledby', this.config.labelId);
                 }
             }
+            var element = passedElement.element;
+            var describedBy = element.getAttribute('aria-describedby');
+            if (describedBy) {
+                this._focusableElement.setAttribute('aria-describedby', describedBy);
+            }
+            if (element.required || element.getAttribute('aria-required') === 'true') {
+                this._focusableElement.setAttribute('aria-required', 'true');
+            }
+            this._setAriaInvalid(false);
             if (this._isSelectOneElement) {
                 this.input.placeholder = this.config.searchPlaceholderValue || '';
                 if (this.config.searchEnabled) {
@@ -3682,7 +3759,7 @@
             if (userTriggered === void 0) { userTriggered = false; }
             // Check 'value' property exists and the choice isn't already selected
             var foundChoice = this._store.choices.find(function (choice) { return _this.config.valueComparer(choice.value, value); });
-            if (foundChoice && !foundChoice.disabled && !foundChoice.selected) {
+            if (foundChoice && !foundChoice.disabled && !foundChoice.selected && !(userTriggered && foundChoice.hidden)) {
                 this._addItem(foundChoice, true, userTriggered);
                 return true;
             }

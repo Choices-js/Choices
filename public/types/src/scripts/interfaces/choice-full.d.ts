@@ -12,6 +12,7 @@ export interface ChoiceFull {
     labelDescription?: StringPreEscaped | StringUntrusted | string;
     customProperties?: Types.CustomProperties;
     disabled: boolean;
+    hidden?: boolean;
     active: boolean;
     elementId?: string;
     group: GroupFull | null;

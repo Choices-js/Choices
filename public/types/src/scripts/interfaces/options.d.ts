@@ -329,6 +329,14 @@ export interface Options {
      */
     searchFields: string[];
     /**
+     * Whether a search ignores accents, so that `cafe` finds `Café` and the other way round.
+     *
+     * **Input types affected:** select-one, select-multiple
+     *
+     * @default true
+     */
+    searchIgnoreAccents: boolean;
+    /**
      * Whether the dropdown should appear above `(top)` or below `(bottom)` the input. By default, if there is not enough space within the window the dropdown will appear above the input, otherwise below it.
      *
      * **Input types affected:** select-one, select-multiple
