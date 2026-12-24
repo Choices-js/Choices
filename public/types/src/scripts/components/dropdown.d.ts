@@ -5,10 +5,14 @@ export default class Dropdown {
     type: PassedElementType;
     classNames: ClassNames;
     isActive: boolean;
-    constructor({ element, type, classNames, }: {
+    _anchor: HTMLElement | null;
+    _isFlipped: boolean;
+    _listeners: AbortController | null;
+    constructor({ element, type, classNames, anchor, }: {
         element: HTMLElement;
         type: PassedElementType;
         classNames: ClassNames;
+        anchor?: HTMLElement | null;
     });
     /**
      * Show dropdown to user by adding active state class
@@ -18,4 +22,5 @@ export default class Dropdown {
      * Hide dropdown from user
      */
     hide(): this;
+    place(isFlipped?: boolean): void;
 }

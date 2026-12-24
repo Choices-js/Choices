@@ -348,21 +348,42 @@
 
     var Dropdown = /** @class */ (function () {
         function Dropdown(_a) {
-            var element = _a.element, type = _a.type, classNames = _a.classNames;
+            var element = _a.element, type = _a.type, classNames = _a.classNames, _b = _a.anchor, anchor = _b === void 0 ? null : _b;
+            var _this = this;
+            this._anchor = null;
+            this._isFlipped = false;
+            this._listeners = null;
             this.element = element;
             this.classNames = classNames;
             this.type = type;
             this.isActive = false;
+            if (anchor && typeof element.showPopover === 'function') {
+                element.setAttribute('popover', 'manual');
+                this._anchor = anchor;
+                new ResizeObserver(function () { return _this.place(); }).observe(anchor);
+            }
         }
         /**
          * Show dropdown to user by adding active state class
          */
         Dropdown.prototype.show = function () {
+            var _this = this;
             addClassesToElement(this.element, this.classNames.activeState);
             if (this.type !== PassedElementTypes.Text) {
                 this.element.setAttribute('aria-expanded', 'true');
             }
             this.isActive = true;
+            if (this._anchor && this.element.isConnected) {
+                this.element.showPopover();
+                this.place(false);
+                this._listeners = new AbortController();
+                var options = { capture: true, passive: true, signal: this._listeners.signal };
+                var place = function () { return _this.place(); };
+                window.addEventListener('scroll', place, options);
+                // scroll events do not leave a shadow root
+                this._anchor.getRootNode().addEventListener('scroll', place, options);
+                window.visualViewport.addEventListener('resize', place, options);
+            }
             return this;
         };
         /**
@@ -374,7 +395,28 @@
                 this.element.setAttribute('aria-expanded', 'false');
             }
             this.isActive = false;
+            if (this._listeners) {
+                this._listeners.abort();
+                this._listeners = null;
+                this.element.hidePopover();
+            }
             return this;
+        };
+        Dropdown.prototype.place = function (isFlipped) {
+            if (isFlipped === void 0) { isFlipped = this._isFlipped; }
+            if (!this._anchor || !this.isActive) {
+                return;
+            }
+            this._isFlipped = isFlipped;
+            var _a = this._anchor.getBoundingClientRect(), top = _a.top, bottom = _a.bottom, left = _a.left, width = _a.width;
+            var _b = window.visualViewport, offsetTop = _b.offsetTop, height = _b.height;
+            var spaceAbove = top - offsetTop;
+            var spaceBelow = offsetTop + height - bottom;
+            var style = this.element.style;
+            style.top = "".concat(isFlipped ? top : bottom, "px");
+            style.left = "".concat(left, "px");
+            style.width = "".concat(width, "px");
+            style.maxHeight = "".concat(Math.max(spaceAbove, spaceBelow), "px");
         };
         return Dropdown;
     }());
@@ -1030,6 +1072,7 @@
         searchFields: ['label', 'value'],
         searchIgnoreAccents: true,
         position: 'auto',
+        dropdownPopover: true,
         resetScrollPosition: true,
         shouldSort: true,
         shouldSortItems: false,
@@ -1968,6 +2011,7 @@
             this._hideRequests.forEach(function (id) { return cancelAnimationFrame(id); });
             this._hideRequests.clear();
             this._removeEventListeners();
+            this.dropdown.hide();
             this.passedElement.reveal();
             this.containerOuter.unwrap(this.passedElement.element);
             this._store._listeners = []; // prevents select/input value being wiped
@@ -2107,6 +2151,7 @@
             this.dropdown.show();
             var rect = this.dropdown.element.getBoundingClientRect();
             this.containerOuter.open(rect.bottom, rect.height);
+            this.dropdown.place(this.containerOuter.isFlipped);
             if (!preventInputFocus) {
                 this.input.focus();
             }
@@ -3657,6 +3702,7 @@
                 element: templating.dropdown(config, elementType),
                 classNames: classNames,
                 type: elementType,
+                anchor: config.dropdownPopover ? this.containerOuter.element : null,
             });
         };
         Choices.prototype._createStructure = function () {
