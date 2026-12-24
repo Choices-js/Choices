@@ -65,6 +65,7 @@ export const DEFAULT_CONFIG: Options = {
   searchIgnoreAccents: true,
   searcher: null,
   position: 'auto',
+  dropdownPopover: true,
   resetScrollPosition: true,
   shouldSort: true,
   shouldSortItems: false,
