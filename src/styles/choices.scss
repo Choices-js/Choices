@@ -164,9 +164,10 @@ $choices-placeholder-opacity: 0.5 !default;
   .#{$choices-selector}__button {
     position: relative;
     display: inline-block;
-    margin: 0 calc(var(--choices-button-offset, #{$choices-button-offset}) * -0.5) 0 var(--choices-button-offset, #{$choices-button-offset});
-    padding-left: calc(var(--choices-button-offset, #{$choices-button-offset}) * 2);
-    border-left: 1px solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 90%, var(--choices-darken, black));
+    margin-block: 0;
+    margin-inline: var(--choices-button-offset, #{$choices-button-offset}) calc(var(--choices-button-offset, #{$choices-button-offset}) * -0.5);
+    padding-inline-start: calc(var(--choices-button-offset, #{$choices-button-offset}) * 2);
+    border-inline-start: 1px solid color-mix(in srgb, var(--choices-primary-color, #{$choices-primary-color}) 90%, var(--choices-darken, black));
     background-image: var(--choices-icon-cross, #{$choices-icon-cross});
     background-size: var(--choices-button-dimension, #{$choices-button-dimension});
     width: var(--choices-button-dimension, #{$choices-button-dimension});
@@ -260,7 +261,7 @@ $choices-placeholder-opacity: 0.5 !default;
     box-sizing: border-box;
 
     &[data-deletable] {
-      padding-right: 5px;
+      padding-inline-end: 5px;
     }
 
     [dir="rtl"] & {
