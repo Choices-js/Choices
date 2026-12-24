@@ -2215,6 +2215,32 @@ describe('choices', () => {
   });
 
   describe('events', () => {
+    describe('enter key without a matching choice', () => {
+      const setup = (config: Partial<Options> = {}): Choices => {
+        document.body.innerHTML =
+          '<select id="enter"><option value="1">One</option><option value="7">Seven</option></select>';
+        const select = new Choices('#enter', { allowHTML: false, searchFields: ['label'], ...config });
+        select.showDropdown();
+        select.input.value = '7';
+        select.input.element.dispatchEvent(new Event('input'));
+        select.input.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+        return select;
+      };
+
+      it('does not select a choice by its value', () => {
+        const select = setup();
+
+        expect(select.choiceList.element.querySelectorAll('.has-no-results').length).to.equal(1);
+        expect(select.getValue(true)).to.equal('1');
+        expect(select.input.value).to.equal('7');
+      });
+
+      it('selects a choice by its value when choices can be added', () => {
+        expect(setup({ addChoices: true }).getValue(true)).to.equal('7');
+      });
+    });
+
     describe('search', () => {
       const choices: InputChoice[] = [
         {
