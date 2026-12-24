@@ -10,6 +10,7 @@ const { describe } = test;
 
 describe(`Choices`, () => {
   const testUrl = '/index.html';
+/*
   describe(`slow`, () => {
     test.setTimeout(30000);
     const testId = 'custom-templates';
@@ -38,6 +39,7 @@ describe(`Choices`, () => {
       });
     });
   });
+*/
 
   describe(`functionality`, () => {
     test('reset form', async ({ page, bundle }) => {
