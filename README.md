@@ -165,6 +165,7 @@ import "choices.js/public/assets/styles/choices.css";
     searchFloor: 1,
     searchResultLimit: 4,
     searchFields: ['label', 'value'],
+    searchIgnoreAccents: true,
     position: 'auto',
     resetScrollPosition: true,
     shouldSort: true,
@@ -500,6 +501,14 @@ Pass an array of objects:
 **Input types affected:**`select-one`, `select-multiple`
 
 **Usage:** Specify which fields should be used when a user is searching. If you have added custom properties to your choices, you can add these values thus: `['label', 'value', 'customProperties.example']`.
+
+### searchIgnoreAccents
+
+**Type:** `Boolean` **Default:** `true`
+
+**Input types affected:** `select-one`, `select-multiple`
+
+**Usage:** Whether a search ignores accents, so that `cafe` finds `Café` and the other way round.
 
 ### searchFloor
 

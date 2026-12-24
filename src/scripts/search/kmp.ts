@@ -1,6 +1,6 @@
 import { Options } from '../interfaces';
 import { Searcher, SearchResult } from '../interfaces/search';
-import { unwrapStringForSearch } from '../lib/utils';
+import { normaliseForSearch } from '../lib/utils';
 
 function kmpSearch(pattern: string, text: string): number {
   if (pattern.length === 0) {
@@ -40,10 +40,13 @@ function kmpSearch(pattern: string, text: string): number {
 export class SearchByKMP<T extends object> implements Searcher<T> {
   _fields: string[];
 
+  _ignoreAccents: boolean;
+
   _haystack: T[] = [];
 
   constructor(config: Options) {
     this._fields = config.searchFields;
+    this._ignoreAccents = config.searchIgnoreAccents;
   }
 
   index(data: T[]): void {
@@ -63,7 +66,8 @@ export class SearchByKMP<T extends object> implements Searcher<T> {
     if (!fields || !fields.length || !_needle) {
       return [];
     }
-    const needle = _needle.toLowerCase();
+    const ignoreAccents = this._ignoreAccents;
+    const needle = normaliseForSearch(_needle, ignoreAccents);
 
     const results: SearchResult<T>[] = [];
 
@@ -72,7 +76,7 @@ export class SearchByKMP<T extends object> implements Searcher<T> {
       const obj = this._haystack[i];
       for (let k = 0, l = this._fields.length; k < l; k++) {
         const field = this._fields[k];
-        if (field in obj && kmpSearch(needle, unwrapStringForSearch(obj[field]).toLowerCase()) !== -1) {
+        if (field in obj && kmpSearch(needle, normaliseForSearch(obj[field], ignoreAccents)) !== -1) {
           results.push({
             item: obj,
             score: count,
