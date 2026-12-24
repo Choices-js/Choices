@@ -150,6 +150,7 @@ export const getChoiceForOutput = (choice: ChoiceFull, keyCode?: number): EventC
     labelDescription: unwrapStringForRaw(choice.labelDescription),
     customProperties: choice.customProperties,
     disabled: choice.disabled,
+    hidden: choice.hidden,
     active: choice.active,
     label: choice.label,
     placeholder: choice.placeholder,

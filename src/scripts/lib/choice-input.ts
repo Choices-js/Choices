@@ -59,6 +59,7 @@ export const mapInputToChoice = <T extends string | InputChoice | InputGroup>(
       label: unwrapStringForRaw(group.label) || group.value,
       active: !!choices.length,
       disabled: !!group.disabled,
+      hidden: !!group.hidden,
       choices,
     };
 
@@ -77,6 +78,7 @@ export const mapInputToChoice = <T extends string | InputChoice | InputGroup>(
     active: coerceBool(choice.active),
     selected: coerceBool(choice.selected, false),
     disabled: coerceBool(choice.disabled, false),
+    hidden: coerceBool(choice.hidden, false),
     placeholder: coerceBool(choice.placeholder, false),
     highlighted: false,
     labelClass: stringToHtmlClass(choice.labelClass),

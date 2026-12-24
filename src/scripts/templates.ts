@@ -406,6 +406,7 @@ const templates: TemplatesInterface = {
     assignCustomProperties(opt, choice, true);
 
     opt.disabled = choice.disabled;
+    opt.hidden = !!choice.hidden;
     if (choice.selected) {
       opt.setAttribute('selected', '');
     }
