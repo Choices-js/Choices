@@ -1,4 +1,4 @@
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 import { DEFAULT_CLASSNAMES } from '../../../src';
 import Dropdown from '../../../src/scripts/components/dropdown';
 import { getClassNames } from '../../../src/scripts/lib/utils';
@@ -161,6 +161,55 @@ describe('components/dropdown', () => {
 
     it('returns instance', () => {
       expect(actualResponse).to.deep.equal(instance);
+    });
+  });
+
+  describe('popover', () => {
+    const create = (): Dropdown =>
+      new Dropdown({
+        element: choicesElement,
+        type: 'select-one',
+        classNames: DEFAULT_CLASSNAMES,
+        anchor: document.body,
+      });
+
+    it('is not used if the browser has no support', () => {
+      create().show().hide();
+      expect(choicesElement.hasAttribute('popover')).to.equal(false);
+      expect(choicesElement.hasAttribute('style')).to.equal(false);
+    });
+
+    describe('with support', () => {
+      beforeEach(() => {
+        choicesElement.showPopover = vi.fn();
+        choicesElement.hidePopover = vi.fn();
+        vi.stubGlobal(
+          'ResizeObserver',
+          vi.fn(
+            class {
+              observe = vi.fn();
+            },
+          ),
+        );
+        vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { offsetTop: 0, height: 600 }));
+      });
+
+      afterEach(() => {
+        vi.unstubAllGlobals();
+      });
+
+      it('shows and hides the popover with the dropdown', () => {
+        const dropdown = create().show();
+        expect(choicesElement.showPopover).toHaveBeenCalledTimes(1);
+        dropdown.hide();
+        expect(choicesElement.hidePopover).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not throw if it is not in a document', () => {
+        choicesElement.remove();
+        create().show().hide();
+        expect(choicesElement.showPopover).not.toHaveBeenCalled();
+      });
     });
   });
 });
