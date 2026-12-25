@@ -239,10 +239,6 @@
   margin-bottom: -1px;
   border-radius: 0.25rem 0.25rem 0 0;
 }
-.is-flipped [popover].choices__list--dropdown, .is-flipped [popover].choices__list[aria-expanded] {
-  margin-top: 1px;
-  transform: translateY(-100%);
-}
 .choices__list--dropdown .choices__list, .choices__list[aria-expanded] .choices__list {
   position: relative;
   max-height: 300px;

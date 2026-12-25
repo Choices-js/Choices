@@ -6,13 +6,15 @@ export default class Dropdown {
     classNames: ClassNames;
     isActive: boolean;
     _anchor: HTMLElement | null;
+    _input: HTMLElement | null;
     _isFlipped: boolean;
     _listeners: AbortController | null;
-    constructor({ element, type, classNames, anchor, }: {
+    constructor({ element, type, classNames, anchor, input, }: {
         element: HTMLElement;
         type: PassedElementType;
         classNames: ClassNames;
         anchor?: HTMLElement | null;
+        input?: HTMLElement | null;
     });
     /**
      * Show dropdown to user by adding active state class

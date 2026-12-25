@@ -342,7 +342,7 @@ var updateClassList = function (item, add, remove) {
 
 var Dropdown = /** @class */ (function () {
     function Dropdown(_a) {
-        var element = _a.element, type = _a.type, classNames = _a.classNames, _b = _a.anchor, anchor = _b === void 0 ? null : _b;
+        var element = _a.element, type = _a.type, classNames = _a.classNames, _b = _a.anchor, anchor = _b === void 0 ? null : _b, _c = _a.input, input = _c === void 0 ? null : _c;
         var _this = this;
         this._anchor = null;
         this._isFlipped = false;
@@ -351,6 +351,7 @@ var Dropdown = /** @class */ (function () {
         this.classNames = classNames;
         this.type = type;
         this.isActive = false;
+        this._input = input;
         if (anchor && typeof element.showPopover === 'function') {
             element.setAttribute('popover', 'manual');
             this._anchor = anchor;
@@ -377,6 +378,7 @@ var Dropdown = /** @class */ (function () {
             // scroll events do not leave a shadow root
             this._anchor.getRootNode().addEventListener('scroll', place, options);
             window.visualViewport.addEventListener('resize', place, options);
+            window.visualViewport.addEventListener('scroll', place, options);
         }
         return this;
     };
@@ -397,20 +399,43 @@ var Dropdown = /** @class */ (function () {
         return this;
     };
     Dropdown.prototype.place = function (isFlipped) {
+        var _a;
         if (isFlipped === void 0) { isFlipped = this._isFlipped; }
         if (!this._anchor || !this.isActive) {
             return;
         }
         this._isFlipped = isFlipped;
-        var _a = this._anchor.getBoundingClientRect(), top = _a.top, bottom = _a.bottom, left = _a.left, width = _a.width;
-        var _b = window.visualViewport, offsetTop = _b.offsetTop, height = _b.height;
+        var _b = this._anchor.getBoundingClientRect(), top = _b.top, bottom = _b.bottom, left = _b.left, width = _b.width, height = _b.height;
+        var _c = window.visualViewport, offsetTop = _c.offsetTop, viewportHeight = _c.height;
+        var viewportBottom = offsetTop + viewportHeight;
         var spaceAbove = top - offsetTop;
-        var spaceBelow = offsetTop + height - bottom;
+        var spaceBelow = viewportBottom - bottom;
         var style = this.element.style;
-        style.top = "".concat(isFlipped ? top : bottom, "px");
+        var space = Math.max(spaceAbove, spaceBelow, 0);
+        var isAbove = isFlipped;
+        var edge;
+        style.maxHeight = "".concat(space, "px");
+        if (this._listeners) {
+            var dropdownHeight = this.element.getBoundingClientRect().height;
+            if (dropdownHeight > (isFlipped ? spaceAbove : spaceBelow)) {
+                isAbove = spaceAbove > spaceBelow;
+            }
+            if (space < height && dropdownHeight > space - 1) {
+                var inputEdge = ((_a = this._input) === null || _a === void 0 ? void 0 : _a.isConnected) ? this._input.getBoundingClientRect().top : bottom;
+                var visibleEdge = Math.min(inputEdge, viewportBottom - 1);
+                if (visibleEdge - offsetTop > space) {
+                    isAbove = true;
+                    edge = visibleEdge;
+                    space = visibleEdge - offsetTop;
+                }
+            }
+        }
+        style.top = "".concat(edge !== null && edge !== void 0 ? edge : (isAbove ? top : bottom), "px");
         style.left = "".concat(left, "px");
         style.width = "".concat(width, "px");
-        style.maxHeight = "".concat(Math.max(spaceAbove, spaceBelow), "px");
+        style.maxHeight = "".concat(space, "px");
+        style.marginTop = isAbove ? '1px' : '-1px';
+        style.transform = isAbove ? 'translateY(-100%)' : '';
     };
     return Dropdown;
 }());
@@ -2622,6 +2647,7 @@ var Choices = /** @class */ (function () {
         }
         this._renderNotice(fragment);
         this.choiceList.element.replaceChildren(fragment);
+        this.dropdown.place();
         this._highlightChoice(highlightedEl);
     };
     Choices.prototype._renderItems = function () {
@@ -3697,6 +3723,7 @@ var Choices = /** @class */ (function () {
             classNames: classNames,
             type: elementType,
             anchor: config.dropdownPopover ? this.containerOuter.element : null,
+            input: isSelectOneElement ? null : this.input.element,
         });
     };
     Choices.prototype._createStructure = function () {
