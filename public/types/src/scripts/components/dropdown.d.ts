@@ -25,4 +25,6 @@ export default class Dropdown {
      */
     hide(): this;
     place(isFlipped?: boolean): void;
+    _getInputTop(): number | undefined;
+    _attach(edge: number, isAbove: boolean, maxHeight: number): void;
 }
