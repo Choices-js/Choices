@@ -13,6 +13,8 @@ export default class Dropdown {
 
   _anchor: HTMLElement | null = null;
 
+  _input: HTMLElement | null;
+
   _isFlipped: boolean = false;
 
   _listeners: AbortController | null = null;
@@ -22,16 +24,19 @@ export default class Dropdown {
     type,
     classNames,
     anchor = null,
+    input = null,
   }: {
     element: HTMLElement;
     type: PassedElementType;
     classNames: ClassNames;
     anchor?: HTMLElement | null;
+    input?: HTMLElement | null;
   }) {
     this.element = element;
     this.classNames = classNames;
     this.type = type;
     this.isActive = false;
+    this._input = input;
 
     if (anchor && typeof element.showPopover === 'function') {
       element.setAttribute('popover', 'manual');
@@ -61,6 +66,7 @@ export default class Dropdown {
       // scroll events do not leave a shadow root
       this._anchor.getRootNode().addEventListener('scroll', place, options);
       window.visualViewport!.addEventListener('resize', place, options);
+      window.visualViewport!.addEventListener('scroll', place, options);
     }
 
     return this;
@@ -91,15 +97,38 @@ export default class Dropdown {
     }
     this._isFlipped = isFlipped;
 
-    const { top, bottom, left, width } = this._anchor.getBoundingClientRect();
-    const { offsetTop, height } = window.visualViewport!;
+    const { top, bottom, left, width, height } = this._anchor.getBoundingClientRect();
+    const { offsetTop, height: viewportHeight } = window.visualViewport!;
+    const viewportBottom = offsetTop + viewportHeight;
     const spaceAbove = top - offsetTop;
-    const spaceBelow = offsetTop + height - bottom;
+    const spaceBelow = viewportBottom - bottom;
     const { style } = this.element;
+    let space = Math.max(spaceAbove, spaceBelow, 0);
+    let isAbove = isFlipped;
+    let edge: number | undefined;
+    style.maxHeight = `${space}px`;
 
-    style.top = `${isFlipped ? top : bottom}px`;
+    if (this._listeners) {
+      const dropdownHeight = this.element.getBoundingClientRect().height;
+      if (dropdownHeight > (isFlipped ? spaceAbove : spaceBelow)) {
+        isAbove = spaceAbove > spaceBelow;
+      }
+      if (space < height && dropdownHeight > space - 1) {
+        const inputEdge = this._input?.isConnected ? this._input.getBoundingClientRect().top : bottom;
+        const visibleEdge = Math.min(inputEdge, viewportBottom - 1);
+        if (visibleEdge - offsetTop > space) {
+          isAbove = true;
+          edge = visibleEdge;
+          space = visibleEdge - offsetTop;
+        }
+      }
+    }
+
+    style.top = `${edge ?? (isAbove ? top : bottom)}px`;
     style.left = `${left}px`;
     style.width = `${width}px`;
-    style.maxHeight = `${Math.max(spaceAbove, spaceBelow)}px`;
+    style.maxHeight = `${space}px`;
+    style.marginTop = isAbove ? '1px' : '-1px';
+    style.transform = isAbove ? 'translateY(-100%)' : '';
   }
 }

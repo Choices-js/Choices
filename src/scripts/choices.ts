@@ -1107,6 +1107,7 @@ class Choices {
 
     this._renderNotice(fragment);
     this.choiceList.element.replaceChildren(fragment);
+    this.dropdown.place();
 
     this._highlightChoice(highlightedEl);
   }
@@ -2350,6 +2351,7 @@ class Choices {
       classNames,
       type: elementType,
       anchor: config.dropdownPopover ? this.containerOuter.element : null,
+      input: isSelectOneElement ? null : this.input.element,
     });
   }
 

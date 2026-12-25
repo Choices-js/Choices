@@ -321,11 +321,6 @@ $choices-placeholder-opacity: 0.5 !default;
     margin-top: 0;
     margin-bottom: -1px;
     border-radius: 0.25rem 0.25rem 0 0;
-
-    &[popover] {
-      margin-top: 1px;
-      transform: translateY(-100%);
-    }
   }
   .#{$choices-selector}__list {
     position: relative;
