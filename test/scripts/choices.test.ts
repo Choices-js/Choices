@@ -410,6 +410,25 @@ describe('choices', () => {
       expect(choices.choiceList.element.querySelectorAll('[data-group]').length).to.equal(1);
     });
 
+    it('renders grouped choices inside their labelled group', () => {
+      const choices = setup(
+        '<optgroup label="A"><option value="3">Three</option><option value="4">Four</option></optgroup>',
+      );
+      const group = choices.choiceList.element.querySelector<HTMLElement>('[data-group]');
+
+      expect(group?.getAttribute('role')).to.equal('group');
+      expect(group?.getAttribute('aria-label')).to.equal('A');
+      const grouped = Array.from(group?.querySelectorAll<HTMLElement>('[data-choice]') ?? []);
+      expect(grouped.map((el) => el.dataset.value)).to.deep.equal(['3', '4']);
+      expect(grouped.map((el) => el.getAttribute('role'))).to.deep.equal(['option', 'option']);
+
+      // Searching renders choices flat; clearing it must not duplicate them in the group
+      choices._searchChoices('Three');
+      choices.clearInput();
+      expect(choices.choiceList.element.querySelectorAll('[data-group]').length).to.equal(1);
+      expect(listed(choices)).to.deep.equal(['3', '4']);
+    });
+
     it('shows a hidden placeholder option as the current item only', () => {
       const choices = setup(`<option value="" hidden selected>Choose</option>${options}`);
 

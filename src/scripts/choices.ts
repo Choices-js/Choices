@@ -1016,7 +1016,7 @@ class Choices {
     const showLabel = config.appendGroupInSearch && isSearching;
     let selectableChoices = false;
     let highlightedEl: HTMLElement | null = null;
-    const renderChoices = (choices: ChoiceFull[], withinGroup: boolean): void => {
+    const renderChoices = (choices: ChoiceFull[], withinGroup: boolean, parent: Node = fragment): void => {
       if (isSearching) {
         // sortByRank is used to ensure stable sorting, as scores are non-unique
         // this additionally ensures fuseOptions.sortFn is not ignored
@@ -1040,7 +1040,7 @@ class Choices {
             showLabel && choice.group ? choice.group.label : undefined,
           );
         choice.choiceEl = dropdownItem;
-        fragment.appendChild(dropdownItem);
+        parent.appendChild(dropdownItem);
         if (isSearching || !choice.selected) {
           selectableChoices = true;
         } else if (!highlightedEl) {
@@ -1083,9 +1083,13 @@ class Choices {
               const dropdownGroup = group.groupEl || this._templates.choiceGroup(this.config, group);
               group.groupEl = dropdownGroup;
               dropdownGroup.remove();
+              // Drop choices left over from a previous render, keeping the heading
+              dropdownGroup.querySelectorAll('[data-choice]').forEach((el) => el.remove());
               fragment.appendChild(dropdownGroup);
+              renderChoices(groupChoices, true, dropdownGroup);
+            } else {
+              renderChoices(groupChoices, true);
             }
-            renderChoices(groupChoices, true);
           }
         });
       } else {
