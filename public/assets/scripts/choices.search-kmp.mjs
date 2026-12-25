@@ -405,35 +405,41 @@ var Dropdown = /** @class */ (function () {
             return;
         }
         this._isFlipped = isFlipped;
-        var _b = this._anchor.getBoundingClientRect(), top = _b.top, bottom = _b.bottom, left = _b.left, width = _b.width, height = _b.height;
-        var _c = window.visualViewport, offsetTop = _c.offsetTop, viewportHeight = _c.height;
-        var viewportBottom = offsetTop + viewportHeight;
-        var spaceAbove = top - offsetTop;
-        var spaceBelow = viewportBottom - bottom;
-        var style = this.element.style;
-        var space = Math.max(spaceAbove, spaceBelow, 0);
-        var isAbove = isFlipped;
-        var edge;
-        style.maxHeight = "".concat(space, "px");
-        if (this._listeners) {
-            var dropdownHeight = this.element.getBoundingClientRect().height;
-            if (dropdownHeight > (isFlipped ? spaceAbove : spaceBelow)) {
-                isAbove = spaceAbove > spaceBelow;
-            }
-            if (space < height && dropdownHeight > space - 1) {
-                var inputEdge = ((_a = this._input) === null || _a === void 0 ? void 0 : _a.isConnected) ? this._input.getBoundingClientRect().top : bottom;
-                var visibleEdge = Math.min(inputEdge, viewportBottom - 1);
-                if (visibleEdge - offsetTop > space) {
-                    isAbove = true;
-                    edge = visibleEdge;
-                    space = visibleEdge - offsetTop;
-                }
-            }
+        var control = this._anchor.getBoundingClientRect();
+        var viewport = window.visualViewport;
+        var viewportBottom = viewport.offsetTop + viewport.height;
+        var spaceAbove = control.top - viewport.offsetTop;
+        var spaceBelow = viewportBottom - control.bottom;
+        var largestSpace = Math.max(spaceAbove, spaceBelow, 0);
+        this.element.style.left = "".concat(control.left, "px");
+        this.element.style.width = "".concat(control.width, "px");
+        this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace);
+        var isOpening = !this._listeners;
+        if (isOpening) {
+            return;
         }
-        style.top = "".concat(edge !== null && edge !== void 0 ? edge : (isAbove ? top : bottom), "px");
-        style.left = "".concat(left, "px");
-        style.width = "".concat(width, "px");
-        style.maxHeight = "".concat(space, "px");
+        var dropdownHeight = this.element.getBoundingClientRect().height;
+        var isCutOff = dropdownHeight > largestSpace - 1;
+        var isControlTooTall = control.height > largestSpace;
+        var fitsOnSide = dropdownHeight <= (isFlipped ? spaceAbove : spaceBelow);
+        var inputEdge = Math.min((_a = this._getInputTop()) !== null && _a !== void 0 ? _a : control.bottom, viewportBottom - 1);
+        var spaceAboveInput = inputEdge - viewport.offsetTop;
+        if (isCutOff && isControlTooTall && spaceAboveInput > largestSpace) {
+            this._attach(inputEdge, true, spaceAboveInput);
+        }
+        else if (!fitsOnSide) {
+            var isAbove = spaceAbove > spaceBelow;
+            this._attach(isAbove ? control.top : control.bottom, isAbove, largestSpace);
+        }
+    };
+    Dropdown.prototype._getInputTop = function () {
+        var _a;
+        return ((_a = this._input) === null || _a === void 0 ? void 0 : _a.isConnected) ? this._input.getBoundingClientRect().top : undefined;
+    };
+    Dropdown.prototype._attach = function (edge, isAbove, maxHeight) {
+        var style = this.element.style;
+        style.top = "".concat(edge, "px");
+        style.maxHeight = "".concat(maxHeight, "px");
         style.marginTop = isAbove ? '1px' : '-1px';
         style.transform = isAbove ? 'translateY(-100%)' : '';
     };
