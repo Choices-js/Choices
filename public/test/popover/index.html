@@ -16,6 +16,8 @@
       .tall { height: 600px; }
       body > .tall { height: 1500px; }
       .choices__list--dropdown:not([popover]) { box-sizing: border-box; }
+      [data-test-hook^='oversized'] { margin-bottom: -20px; }
+      [data-test-hook^='oversized'] .choices__inner { box-sizing: border-box; padding-top: 1960px; }
       dialog[data-test-hook] { margin: auto; width: 340px; height: 120px; overflow: hidden; }
     </style>
   </head>
@@ -33,6 +35,8 @@
     <dialog data-test-hook="dialog"><select></select></dialog>
     <div class="tall"></div>
     <div data-test-hook="bottom"><select></select></div>
+    <div data-test-hook="oversized" hidden><select multiple></select></div>
+    <div data-test-hook="oversized-no-search" hidden><select multiple data-search="false"></select></div>
     <script>
       window.instances = {};
       function create(select, name) {
@@ -43,6 +47,7 @@
           allowHTML: false,
           shouldSort: false,
           removeItemButton: true,
+          searchEnabled: select.dataset.search !== 'false',
           dropdownPopover: select.dataset.popover !== 'false',
           shadowRoot: select.getRootNode() === document ? null : select.getRootNode(),
         });

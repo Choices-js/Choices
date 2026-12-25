@@ -135,6 +135,80 @@ test.describe('Choices - popover dropdown', () => {
     await expect(control.locator('.choices__list--single')).toContainText('Choice 12');
   });
 
+  test('opens above the input if the control is taller than the viewport', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.getByTestId('oversized').evaluate((element) => element.removeAttribute('hidden'));
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const { control, dropdown, choices } = parts(page, 'oversized');
+    const input = control.locator('input');
+    await input.click();
+    await expect.poll(async () => Math.abs((await edges(dropdown)).bottom - (await edges(input)).top)).toBeLessThan(3);
+    expect((await edges(dropdown)).top).toBeGreaterThanOrEqual(0);
+    await choices.nth(3).click();
+    await expect(control.locator('.choices__list--multiple .choices__item')).toContainText('Choice 4');
+
+    await page.evaluate(() => window.scrollBy(0, -400));
+    await expect.poll(async () => (await edges(dropdown)).bottom).toBeLessThanOrEqual(1300);
+    await choices.first().click();
+    await expect(control.locator('.choices__list--multiple .choices__item')).toHaveCount(2);
+  });
+
+  test('opens within the viewport if the control is taller than it and has no input', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.getByTestId('oversized-no-search').evaluate((element) => element.removeAttribute('hidden'));
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const { control, choices } = parts(page, 'oversized-no-search');
+    await control.click();
+    await choices.last().click();
+    await expect(control.locator('.choices__list--multiple .choices__item')).toContainText('Choice 12');
+  });
+
+  test('stays below a tall control if it fits there', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.getByTestId('oversized').evaluate((element) => {
+      element.removeAttribute('hidden');
+      element.querySelector<HTMLElement>('.choices__inner')!.style.paddingTop = '760px';
+      document.body.style.paddingBottom = '2000px';
+      window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY);
+    });
+    const { control, dropdown } = parts(page, 'oversized');
+    await control.locator('input').click();
+    await expectAttached(control, dropdown, 'below');
+  });
+
+  test('moves above the control if added choices do not fit below', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.evaluate(() => {
+      document.body.style.paddingBottom = '100px';
+      window.scrollTo(0, document.body.scrollHeight);
+      (window as any).instances.bottom.clearChoices();
+    });
+    const { control, dropdown, choices } = parts(page, 'bottom');
+    await control.click();
+    await expectAttached(control, dropdown, 'below');
+    await page.evaluate(() =>
+      (window as any).instances.bottom.setChoices(
+        Array.from({ length: 20 }, (_, index) => ({ value: `${index}`, label: `Added ${index}` })),
+      ),
+    );
+    await expectAttached(control, dropdown, 'above');
+    await choices.last().click();
+    await expect(control.locator('.choices__list--single')).toContainText('Added 19');
+  });
+
+  test('moves above the control if it can not be reached with the position bottom', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.evaluate(() => {
+      window.scrollTo(0, document.body.scrollHeight);
+      (window as any).instances.bottom.containerOuter.position = 'bottom';
+    });
+    const { control, dropdown, choices } = parts(page, 'bottom');
+    await control.click();
+    await expectAttached(control, dropdown, 'above');
+    await choices.last().click();
+    await expect(control.locator('.choices__list--single')).toContainText('Choice 12');
+  });
+
   test('is cleaned up when destroyed while open', async ({ page }) => {
     await page.goto(testUrl);
     const errors: Error[] = [];
