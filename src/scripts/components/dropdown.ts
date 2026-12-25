@@ -97,37 +97,46 @@ export default class Dropdown {
     }
     this._isFlipped = isFlipped;
 
-    const { top, bottom, left, width, height } = this._anchor.getBoundingClientRect();
-    const { offsetTop, height: viewportHeight } = window.visualViewport!;
-    const viewportBottom = offsetTop + viewportHeight;
-    const spaceAbove = top - offsetTop;
-    const spaceBelow = viewportBottom - bottom;
-    const { style } = this.element;
-    let space = Math.max(spaceAbove, spaceBelow, 0);
-    let isAbove = isFlipped;
-    let edge: number | undefined;
-    style.maxHeight = `${space}px`;
+    const control = this._anchor.getBoundingClientRect();
+    const viewport = window.visualViewport!;
+    const viewportBottom = viewport.offsetTop + viewport.height;
+    const spaceAbove = control.top - viewport.offsetTop;
+    const spaceBelow = viewportBottom - control.bottom;
+    const largestSpace = Math.max(spaceAbove, spaceBelow, 0);
 
-    if (this._listeners) {
-      const dropdownHeight = this.element.getBoundingClientRect().height;
-      if (dropdownHeight > (isFlipped ? spaceAbove : spaceBelow)) {
-        isAbove = spaceAbove > spaceBelow;
-      }
-      if (space < height && dropdownHeight > space - 1) {
-        const inputEdge = this._input?.isConnected ? this._input.getBoundingClientRect().top : bottom;
-        const visibleEdge = Math.min(inputEdge, viewportBottom - 1);
-        if (visibleEdge - offsetTop > space) {
-          isAbove = true;
-          edge = visibleEdge;
-          space = visibleEdge - offsetTop;
-        }
-      }
+    this.element.style.left = `${control.left}px`;
+    this.element.style.width = `${control.width}px`;
+    this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace);
+
+    const isOpening = !this._listeners;
+    if (isOpening) {
+      return;
     }
 
-    style.top = `${edge ?? (isAbove ? top : bottom)}px`;
-    style.left = `${left}px`;
-    style.width = `${width}px`;
-    style.maxHeight = `${space}px`;
+    const dropdownHeight = this.element.getBoundingClientRect().height;
+    const isCutOff = dropdownHeight > largestSpace - 1;
+    const isControlTooTall = control.height > largestSpace;
+    const fitsOnSide = dropdownHeight <= (isFlipped ? spaceAbove : spaceBelow);
+    const inputEdge = Math.min(this._getInputTop() ?? control.bottom, viewportBottom - 1);
+    const spaceAboveInput = inputEdge - viewport.offsetTop;
+
+    if (isCutOff && isControlTooTall && spaceAboveInput > largestSpace) {
+      this._attach(inputEdge, true, spaceAboveInput);
+    } else if (!fitsOnSide) {
+      const isAbove = spaceAbove > spaceBelow;
+      this._attach(isAbove ? control.top : control.bottom, isAbove, largestSpace);
+    }
+  }
+
+  _getInputTop(): number | undefined {
+    return this._input?.isConnected ? this._input.getBoundingClientRect().top : undefined;
+  }
+
+  _attach(edge: number, isAbove: boolean, maxHeight: number): void {
+    const { style } = this.element;
+
+    style.top = `${edge}px`;
+    style.maxHeight = `${maxHeight}px`;
     style.marginTop = isAbove ? '1px' : '-1px';
     style.transform = isAbove ? 'translateY(-100%)' : '';
   }
