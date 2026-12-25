@@ -375,6 +375,7 @@ class Choices {
     this._hideRequests.clear();
 
     this._removeEventListeners();
+    this.dropdown.hide();
     this.passedElement.reveal();
     this.containerOuter.unwrap(this.passedElement.element);
 
@@ -534,6 +535,7 @@ class Choices {
     this.dropdown.show();
     const rect = this.dropdown.element.getBoundingClientRect();
     this.containerOuter.open(rect.bottom, rect.height);
+    this.dropdown.place(this.containerOuter.isFlipped);
 
     if (!preventInputFocus) {
       this.input.focus();
@@ -1105,6 +1107,7 @@ class Choices {
 
     this._renderNotice(fragment);
     this.choiceList.element.replaceChildren(fragment);
+    this.dropdown.place();
 
     this._highlightChoice(highlightedEl);
   }
@@ -2347,6 +2350,8 @@ class Choices {
       element: templating.dropdown(config, elementType),
       classNames,
       type: elementType,
+      anchor: config.dropdownPopover ? this.containerOuter.element : null,
+      input: isSelectOneElement ? null : this.input.element,
     });
   }
 

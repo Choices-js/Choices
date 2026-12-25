@@ -11,19 +11,38 @@ export default class Dropdown {
 
   isActive: boolean;
 
+  _anchor: HTMLElement | null = null;
+
+  _input: HTMLElement | null;
+
+  _isFlipped: boolean = false;
+
+  _listeners: AbortController | null = null;
+
   constructor({
     element,
     type,
     classNames,
+    anchor = null,
+    input = null,
   }: {
     element: HTMLElement;
     type: PassedElementType;
     classNames: ClassNames;
+    anchor?: HTMLElement | null;
+    input?: HTMLElement | null;
   }) {
     this.element = element;
     this.classNames = classNames;
     this.type = type;
     this.isActive = false;
+    this._input = input;
+
+    if (anchor && typeof element.showPopover === 'function') {
+      element.setAttribute('popover', 'manual');
+      this._anchor = anchor;
+      new ResizeObserver(() => this.place()).observe(anchor);
+    }
   }
 
   /**
@@ -35,6 +54,20 @@ export default class Dropdown {
       this.element.setAttribute('aria-expanded', 'true');
     }
     this.isActive = true;
+
+    if (this._anchor && this.element.isConnected) {
+      this.element.showPopover();
+      this.place(false);
+
+      this._listeners = new AbortController();
+      const options = { capture: true, passive: true, signal: this._listeners.signal };
+      const place = (): void => this.place();
+      window.addEventListener('scroll', place, options);
+      // scroll events do not leave a shadow root
+      this._anchor.getRootNode().addEventListener('scroll', place, options);
+      window.visualViewport!.addEventListener('resize', place, options);
+      window.visualViewport!.addEventListener('scroll', place, options);
+    }
 
     return this;
   }
@@ -49,6 +82,62 @@ export default class Dropdown {
     }
     this.isActive = false;
 
+    if (this._listeners) {
+      this._listeners.abort();
+      this._listeners = null;
+      this.element.hidePopover();
+    }
+
     return this;
+  }
+
+  place(isFlipped: boolean = this._isFlipped): void {
+    if (!this._anchor || !this.isActive) {
+      return;
+    }
+    this._isFlipped = isFlipped;
+
+    const control = this._anchor.getBoundingClientRect();
+    const viewport = window.visualViewport!;
+    const viewportBottom = viewport.offsetTop + viewport.height;
+    const spaceAbove = control.top - viewport.offsetTop;
+    const spaceBelow = viewportBottom - control.bottom;
+    const largestSpace = Math.max(spaceAbove, spaceBelow, 0);
+
+    this.element.style.left = `${control.left}px`;
+    this.element.style.width = `${control.width}px`;
+    this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace);
+
+    const isOpening = !this._listeners;
+    if (isOpening) {
+      return;
+    }
+
+    const dropdownHeight = this.element.getBoundingClientRect().height;
+    const isCutOff = dropdownHeight > largestSpace - 1;
+    const isControlTooTall = control.height > largestSpace;
+    const fitsOnSide = dropdownHeight <= (isFlipped ? spaceAbove : spaceBelow);
+    const inputEdge = Math.min(this._getInputTop() ?? control.bottom, viewportBottom - 1);
+    const spaceAboveInput = inputEdge - viewport.offsetTop;
+
+    if (isCutOff && isControlTooTall && spaceAboveInput > largestSpace) {
+      this._attach(inputEdge, true, spaceAboveInput);
+    } else if (!fitsOnSide) {
+      const isAbove = spaceAbove > spaceBelow;
+      this._attach(isAbove ? control.top : control.bottom, isAbove, largestSpace);
+    }
+  }
+
+  _getInputTop(): number | undefined {
+    return this._input?.isConnected ? this._input.getBoundingClientRect().top : undefined;
+  }
+
+  _attach(edge: number, isAbove: boolean, maxHeight: number): void {
+    const { style } = this.element;
+
+    style.top = `${edge}px`;
+    style.maxHeight = `${maxHeight}px`;
+    style.marginTop = isAbove ? '1px' : '-1px';
+    style.transform = isAbove ? 'translateY(-100%)' : '';
   }
 }

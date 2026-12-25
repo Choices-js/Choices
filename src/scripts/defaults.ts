@@ -64,6 +64,7 @@ export const DEFAULT_CONFIG: Options = {
   searchFields: ['label', 'value'],
   searchIgnoreAccents: true,
   position: 'auto',
+  dropdownPopover: true,
   resetScrollPosition: true,
   shouldSort: true,
   shouldSortItems: false,

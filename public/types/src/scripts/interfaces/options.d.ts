@@ -587,4 +587,5 @@ export interface Options {
      */
     callbackOnCreateTemplates: CallbackOnCreateTemplatesFn | null;
     appendGroupInSearch: boolean;
+    dropdownPopover: boolean;
 }

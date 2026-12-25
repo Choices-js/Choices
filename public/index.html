@@ -508,6 +508,54 @@
         </select>
 
         <hr />
+        <h2>Dropdown in the top layer</h2>
+        <p>
+          The dropdown is a popover, so a parent element can not clip or cover
+          it. Both selects below are in a container with
+          <code>overflow: hidden</code>.
+        </p>
+        <label for="popover-default">Default</label>
+        <div style="height:75px;overflow:hidden">
+          <select class="form-control" name="popover-default" id="popover-default">
+            <option value="Choice 1">Choice 1</option>
+            <option value="Choice 2">Choice 2</option>
+            <option value="Choice 3">Choice 3</option>
+            <option value="Choice 4">Choice 4</option>
+            <option value="Choice 5">Choice 5</option>
+            <option value="Choice 6">Choice 6</option>
+          </select>
+        </div>
+
+        <label for="popover-disabled">With <code>dropdownPopover: false</code>, the dropdown is cut off</label>
+        <div style="height:75px;overflow:hidden">
+          <select class="form-control" name="popover-disabled" id="popover-disabled">
+            <option value="Choice 1">Choice 1</option>
+            <option value="Choice 2">Choice 2</option>
+            <option value="Choice 3">Choice 3</option>
+            <option value="Choice 4">Choice 4</option>
+            <option value="Choice 5">Choice 5</option>
+            <option value="Choice 6">Choice 6</option>
+          </select>
+        </div>
+
+        <p>It also works in a modal dialog.</p>
+        <button type="button" id="popover-dialog-open">Open dialog</button>
+        <dialog id="popover-dialog" style="margin:auto;width:320px;color:#333;background:#fff">
+          <label for="popover-dialog-select">Select in a dialog</label>
+          <select class="form-control" name="popover-dialog-select" id="popover-dialog-select">
+            <option value="Choice 1">Choice 1</option>
+            <option value="Choice 2">Choice 2</option>
+            <option value="Choice 3">Choice 3</option>
+            <option value="Choice 4">Choice 4</option>
+            <option value="Choice 5">Choice 5</option>
+            <option value="Choice 6">Choice 6</option>
+          </select>
+          <form method="dialog" style="margin:24px 0 0">
+            <button type="submit">Close</button>
+          </form>
+        </dialog>
+
+        <hr />
         <h2>Form interaction</h2>
         <p>Change the values and press reset to restore to initial state.</p>
         <form data-test-hook="reset-form" style="margin-bottom:0">
@@ -955,6 +1003,21 @@
             },
           }
         );
+
+        new Choices('#popover-default', { allowHTML: true });
+
+        new Choices('#popover-disabled', {
+          allowHTML: true,
+          dropdownPopover: false,
+        });
+
+        new Choices('#popover-dialog-select', { allowHTML: true });
+
+        document
+          .getElementById('popover-dialog-open')
+          .addEventListener('click', function() {
+            document.getElementById('popover-dialog').showModal();
+          });
 
         var resetSimple = new Choices(document.getElementById('reset-simple'), {
           allowHTML: true,

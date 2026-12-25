@@ -298,6 +298,19 @@ $choices-placeholder-opacity: 0.5 !default;
     display: block;
   }
 
+  &[popover] {
+    position: fixed;
+    right: auto;
+    box-sizing: border-box;
+    padding: 0;
+    color: inherit;
+
+    &.is-active {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
   .is-open & {
     border-color: color-mix(in srgb, var(--choices-keyline-color, #{$choices-keyline-color}) 85%, var(--choices-darken, black));
   }

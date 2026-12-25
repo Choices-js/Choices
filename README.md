@@ -167,6 +167,7 @@ import "choices.js/public/assets/styles/choices.css";
     searchFields: ['label', 'value'],
     searchIgnoreAccents: true,
     position: 'auto',
+    dropdownPopover: true,
     resetScrollPosition: true,
     shouldSort: true,
     shouldSortItems: false,
@@ -552,6 +553,14 @@ var choices = new Choices(el, {
 **Input types affected:** `select-one`, `select-multiple`
 
 **Usage:** Whether the dropdown should appear above (`top`) or below (`bottom`) the input. By default, if there is not enough space within the window the dropdown will appear above the input, otherwise below it.
+
+### dropdownPopover
+
+**Type:** `Boolean` **Default:** `true`
+
+**Input types affected:** `text`, `select-one`, `select-multiple`
+
+**Usage:** Whether the dropdown is shown in the top layer of the browser with the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), so that ancestors with `overflow: hidden` or their own stacking context can not clip or cover it. The dropdown stays where it is in the DOM. Browsers without support for it position the dropdown within the container, as does `false`.
 
 ### resetScrollPosition
 
