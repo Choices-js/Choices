@@ -777,27 +777,26 @@ class Choices {
       }
       const isDefaultValue = value === 'value';
       const isDefaultLabel = label === 'label';
-
-      choicesArrayOrFetcher.forEach((groupOrChoice: InputGroup | InputChoice) => {
-        if ('choices' in groupOrChoice) {
-          let group = groupOrChoice;
-          if (!isDefaultLabel) {
-            group = {
-              ...group,
-              label: group[label],
-            } as InputGroup;
-          }
-
-          this._addGroup(mapInputToChoice<InputGroup>(group, true));
-        } else {
-          let choice = groupOrChoice;
-          if (!isDefaultLabel || !isDefaultValue) {
-            choice = {
+      const mapFields = (choice: InputChoice): InputChoice =>
+        isDefaultLabel && isDefaultValue
+          ? choice
+          : {
               ...choice,
               value: choice[value],
               label: choice[label],
-            } as InputChoice;
-          }
+            };
+
+      choicesArrayOrFetcher.forEach((groupOrChoice: InputGroup | InputChoice) => {
+        if ('choices' in groupOrChoice) {
+          const group: InputGroup = {
+            ...groupOrChoice,
+            label: groupOrChoice[label] || groupOrChoice.label,
+            choices: groupOrChoice.choices.map(mapFields),
+          };
+
+          this._addGroup(mapInputToChoice<InputGroup>(group, true));
+        } else {
+          const choice = mapFields(groupOrChoice);
           const choiceFull = mapInputToChoice<InputChoice>(choice, false);
           this._addChoice(choiceFull);
           if (choiceFull.placeholder && !this._hasNonChoicePlaceholder) {

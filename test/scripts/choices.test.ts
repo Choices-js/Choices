@@ -2432,6 +2432,47 @@ describe('choices', () => {
     });
   });
 
+  describe('setChoices with groups and custom field names', () => {
+    const render = (groups: object[], value: string, label: string): (string | null)[][] => {
+      document.body.innerHTML = '<select id="custom-fields"></select>';
+      instance = new Choices('#custom-fields', { allowHTML: false, searchEnabled: false });
+      instance.setChoices(groups as InputGroup[], value, label);
+
+      return Array.from(instance.choiceList.element.querySelectorAll<HTMLElement>('[data-group], [data-choice]')).map(
+        (el) => ['group' in el.dataset ? 'group' : (el.dataset.value as string), el.textContent],
+      );
+    };
+
+    it('reads the value and label of the choices in a group from the custom fields', () => {
+      expect(
+        render(
+          [
+            {
+              name: 'Fruit',
+              choices: [
+                { id: 'a', name: 'Apple' },
+                { id: 'b', name: 'Banana' },
+              ],
+            },
+          ],
+          'id',
+          'name',
+        ),
+      ).to.deep.equal([
+        ['group', 'Fruit'],
+        ['a', 'Apple'],
+        ['b', 'Banana'],
+      ]);
+    });
+
+    it('uses the label of the group when the group does not have the custom label field', () => {
+      expect(render([{ label: 'Fruit', choices: [{ value: 'a', text: 'Apple' }] }], 'value', 'text')).to.deep.equal([
+        ['group', 'Fruit'],
+        ['a', 'Apple'],
+      ]);
+    });
+  });
+
   describe('selected option inside an optgroup', () => {
     const build = (html: string): HTMLSelectElement => {
       document.body.innerHTML = `<select id="grouped">${html}</select>`;
