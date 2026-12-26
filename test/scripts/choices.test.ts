@@ -179,6 +179,19 @@ describe('choices', () => {
     });
 
     describe('passing an element', () => {
+      it('keeps a select in the first legend of a disabled fieldset enabled', () => {
+        document.body.innerHTML = `
+          <fieldset disabled>
+            <legend><select id="fruit"><option>Apple</option></select></legend>
+          </fieldset>
+        `;
+
+        instance = new Choices('#fruit');
+
+        expect(instance.containerOuter.isDisabled).to.equal(false);
+        expect(instance.passedElement.element.disabled).to.equal(false);
+      });
+
       describe('passing an element that has not been initialised with Choices', () => {
         beforeEach(() => {
           document.body.innerHTML = `
