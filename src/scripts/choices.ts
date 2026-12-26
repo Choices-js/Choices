@@ -1719,6 +1719,14 @@ class Choices {
       }
     }
 
+    // keyCode 229: the input method uses this key itself, e.g. Enter to confirm a Japanese word. Chrome and Safari on
+    // macOS still report the real `key`. `isComposing` is no substitute: it is already false for that Enter in Safari,
+    // and it can be true in Chrome on Android for an Enter that should pick a choice.
+    // https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event#keydown_events_with_ime
+    if (event.keyCode === 229) {
+      return;
+    }
+
     switch (key) {
       case 'a':
       case 'A':
