@@ -471,7 +471,7 @@ class Choices {
         if (item.highlighted) {
           this._store.dispatch(highlightItem(item, false));
 
-          this.passedElement.triggerEvent(EventType.highlightItem, getChoiceForOutput(item));
+          this.passedElement.triggerEvent(EventType.unhighlightItem, getChoiceForOutput(item));
         }
       });
     });

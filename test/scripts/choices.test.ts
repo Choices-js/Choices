@@ -1415,6 +1415,20 @@ describe('choices', () => {
           highlighted: false,
         });
       });
+
+      it('triggers an unhighlightItem event for each highlighted item', () => {
+        items.forEach((item) => {
+          item.highlighted = true;
+        });
+        const triggerEventSpy = vi.spyOn(instance.passedElement, 'triggerEvent');
+
+        instance.unhighlightAll();
+
+        expect(triggerEventSpy.mock.calls.map(([type]) => type)).to.deep.equal([
+          EventType.unhighlightItem,
+          EventType.unhighlightItem,
+        ]);
+      });
     });
 
     describe('clearChoices', () => {
