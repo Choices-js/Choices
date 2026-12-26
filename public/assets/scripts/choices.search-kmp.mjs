@@ -2107,16 +2107,18 @@ var Choices = /** @class */ (function () {
     Choices.prototype.removeHighlightedItems = function (runEvent) {
         var _this = this;
         if (runEvent === void 0) { runEvent = false; }
+        var lastRemovedValue;
         this._store.withTxn(function () {
             _this._store.highlightedActiveItems.forEach(function (item) {
                 _this._removeItem(item);
-                // If this action was performed by the user
-                // trigger the event
-                if (runEvent) {
-                    _this._triggerChange(item.value);
-                }
+                lastRemovedValue = item.value;
             });
         });
+        // If this action was performed by the user, trigger a single change event
+        // after the transaction commits so the element holds its final value.
+        if (runEvent && lastRemovedValue !== undefined) {
+            this._triggerChange(lastRemovedValue);
+        }
         return this;
     };
     Choices.prototype.showDropdown = function (preventInputFocus) {
