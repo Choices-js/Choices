@@ -337,6 +337,7 @@ describe('templates', () => {
       data = {
         id: 1,
         value: 'test',
+        label: 'test',
         disabled: false,
       };
     });
@@ -350,6 +351,7 @@ describe('templates', () => {
             data-id="${data.id}"
             data-value="${data.value}"
             role="group"
+            aria-label="${data.value}"
             >
             <div class="${getClassNames(groupOptions.classNames.groupHeading).join(' ')}">${data.value}</div>
           </div>
@@ -376,6 +378,7 @@ describe('templates', () => {
             data-id="${data.id}"
             data-value="${data.value}"
             role="group"
+            aria-label="${data.value}"
             aria-disabled="true"
             >
             <div class="${getClassNames(groupOptions.classNames.groupHeading).join(' ')}">${data.value}</div>
@@ -562,7 +565,7 @@ describe('templates', () => {
             data-choice-selectable
             aria-selected="false"
             id="${data.elementId}"
-            role="treeitem"
+            role="option"
             >
             ${data.label}
           </div>
