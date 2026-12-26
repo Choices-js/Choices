@@ -2081,7 +2081,7 @@ var Choices = /** @class */ (function () {
             _this._store.items.forEach(function (item) {
                 if (item.highlighted) {
                     _this._store.dispatch(highlightItem(item, false));
-                    _this.passedElement.triggerEvent(EventType.highlightItem, getChoiceForOutput(item));
+                    _this.passedElement.triggerEvent(EventType.unhighlightItem, getChoiceForOutput(item));
                 }
             });
         });
@@ -2342,19 +2342,18 @@ var Choices = /** @class */ (function () {
             }
             var isDefaultValue = value === 'value';
             var isDefaultLabel = label === 'label';
+            var mapFields = function (choice) {
+                return isDefaultLabel && isDefaultValue
+                    ? choice
+                    : __assign(__assign({}, choice), { value: choice[value], label: choice[label] });
+            };
             choicesArrayOrFetcher.forEach(function (groupOrChoice) {
                 if ('choices' in groupOrChoice) {
-                    var group = groupOrChoice;
-                    if (!isDefaultLabel) {
-                        group = __assign(__assign({}, group), { label: group[label] });
-                    }
+                    var group = __assign(__assign({}, groupOrChoice), { label: groupOrChoice[label] || groupOrChoice.label, choices: groupOrChoice.choices.map(mapFields) });
                     _this._addGroup(mapInputToChoice(group, true));
                 }
                 else {
-                    var choice = groupOrChoice;
-                    if (!isDefaultLabel || !isDefaultValue) {
-                        choice = __assign(__assign({}, choice), { value: choice[value], label: choice[label] });
-                    }
+                    var choice = mapFields(groupOrChoice);
                     var choiceFull = mapInputToChoice(choice, false);
                     _this._addChoice(choiceFull);
                     if (choiceFull.placeholder && !_this._hasNonChoicePlaceholder) {
@@ -2455,8 +2454,13 @@ var Choices = /** @class */ (function () {
                 this.passedElement.element.replaceChildren('');
             }
             else {
-                this.passedElement.element.querySelectorAll(':not([selected])').forEach(function (el) {
+                this.passedElement.element.querySelectorAll(':not([selected]):not(optgroup)').forEach(function (el) {
                     el.remove();
+                });
+                this.passedElement.element.querySelectorAll('optgroup').forEach(function (group) {
+                    if (!group.querySelector('option')) {
+                        group.remove();
+                    }
                 });
             }
         }
