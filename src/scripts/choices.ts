@@ -496,16 +496,20 @@ class Choices {
   }
 
   removeHighlightedItems(runEvent = false): this {
+    let lastRemovedValue: string | undefined;
+
     this._store.withTxn(() => {
       this._store.highlightedActiveItems.forEach((item) => {
         this._removeItem(item);
-        // If this action was performed by the user
-        // trigger the event
-        if (runEvent) {
-          this._triggerChange(item.value);
-        }
+        lastRemovedValue = item.value;
       });
     });
+
+    // If this action was performed by the user, trigger a single change event
+    // after the transaction commits so the element holds its final value.
+    if (runEvent && lastRemovedValue !== undefined) {
+      this._triggerChange(lastRemovedValue);
+    }
 
     return this;
   }
