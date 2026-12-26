@@ -1118,5 +1118,62 @@ describe(`Choices - select one`, () => {
         });
       });
     });
+
+    describe('wrapped in a label', () => {
+      const testId = 'wrapped-in-label';
+
+      test('opens the dropdown on click', async ({ page, bundle }) => {
+        const suite = new SelectTestSuit(page, bundle, testUrl, testId);
+        await suite.start();
+        await suite.wrapper.click();
+        await suite.expectVisibleDropdown();
+      });
+
+      test('closes the dropdown on second click', async ({ page, bundle }) => {
+        const suite = new SelectTestSuit(page, bundle, testUrl, testId);
+        await suite.startWithClick();
+        await suite.itemList.click();
+        await suite.expectHiddenDropdown();
+      });
+
+      test('keeps link navigation inside the control', async ({ page, bundle }) => {
+        const suite = new SelectTestSuit(page, bundle, testUrl, testId);
+        await suite.start();
+        await suite.wrapper.evaluate((el) => {
+          const link = document.createElement('a');
+          link.href = '#wrapped-in-label-link';
+          link.textContent = 'Link';
+          el.querySelector('.choices__inner')!.appendChild(link);
+        });
+        await suite.wrapper.getByText('Link').click();
+        await expect(page).toHaveURL(/#wrapped-in-label-link$/);
+      });
+
+      test('keeps image-map navigation inside the control', async ({ page, bundle }) => {
+        const suite = new SelectTestSuit(page, bundle, testUrl, testId);
+        await suite.start();
+        await suite.wrapper.evaluate((el) => {
+          const map = document.createElement('div');
+          map.innerHTML =
+            '<map name="wrapped-in-label-map"><area shape="rect" coords="0,0,40,40" href="#wrapped-in-label-area" alt="Area"></map>' +
+            '<img usemap="#wrapped-in-label-map" width="40" height="40" alt="Map" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">';
+          el.querySelector('.choices__inner')!.appendChild(map);
+        });
+        await suite.wrapper.locator('img[usemap]').click();
+        await expect(page).toHaveURL(/#wrapped-in-label-area$/);
+      });
+
+      test('keeps disclosure toggling inside the control', async ({ page, bundle }) => {
+        const suite = new SelectTestSuit(page, bundle, testUrl, testId);
+        await suite.start();
+        await suite.wrapper.evaluate((el) => {
+          const details = document.createElement('details');
+          details.innerHTML = '<summary>Disclosure</summary>Content';
+          el.querySelector('.choices__inner')!.appendChild(details);
+        });
+        await suite.wrapper.getByText('Disclosure').click();
+        await expect(suite.wrapper.locator('details')).toHaveAttribute('open', '');
+      });
+    });
   });
 });
