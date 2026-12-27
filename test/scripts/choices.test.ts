@@ -2661,6 +2661,54 @@ describe('choices', () => {
         });
       });
 
+      describe('opening a single select with direction keys', () => {
+        const setupScrollableSelect = (): {
+          select: Choices;
+          optionTop: (index: number) => number;
+        } => {
+          const options = Array.from(
+            { length: 40 },
+            (_, i) => `<option value="${i}"${i === 25 ? ' selected' : ''}>Option ${i}</option>`,
+          ).join('');
+          document.body.innerHTML = `<select id="direction-scroll">${options}</select>`;
+          const select = new Choices('#direction-scroll', { allowHTML: false, shouldSort: false });
+          const rowHeight = 37;
+          Object.defineProperty(select.choiceList.element, 'offsetHeight', { configurable: true, value: 300 });
+          const choiceEls = Array.from(select.choiceList.element.querySelectorAll<HTMLElement>('.choices__item--choice'));
+          choiceEls.forEach((el, index) => {
+            Object.defineProperty(el, 'offsetTop', { configurable: true, value: index * rowHeight });
+            Object.defineProperty(el, 'offsetHeight', { configurable: true, value: rowHeight });
+          });
+
+          return { select, optionTop: (index: number): number => index * rowHeight };
+        };
+
+        it.each([
+          ['ArrowUp', KeyCodeMap.UP_KEY, 24],
+          ['PageUp', KeyCodeMap.PAGE_UP_KEY, 0],
+        ])('keeps the highlighted option visible when opened with %s', async (key, keyCode, expectedIndex) => {
+          const { select, optionTop } = setupScrollableSelect();
+          select._onDirectionKey(new KeyboardEvent('keydown', { key, keyCode }), false);
+
+          await new Promise((resolve) => {
+            requestAnimationFrame(() => resolve(true));
+          });
+
+          expect(select.choiceList.element.scrollTop).to.equal(optionTop(expectedIndex));
+        });
+
+        it('scrolls to the selected option when opened without a highlighted choice', async () => {
+          const { select, optionTop } = setupScrollableSelect();
+          select.showDropdown();
+
+          await new Promise((resolve) => {
+            requestAnimationFrame(() => resolve(true));
+          });
+
+          expect(select.choiceList.element.scrollTop).to.equal(optionTop(25));
+        });
+      });
+
       describe('select key', () => {
         it(`calls _onSelectKey with the expected arguments`, () => {
           const event = {

@@ -546,9 +546,13 @@ class Choices {
     requestAnimationFrame(() => {
       this.passedElement.triggerEvent(EventType.showDropdown);
 
-      const activeElement = this.choiceList.element.querySelector<HTMLElement>(
-        getClassNamesSelector(this.config.classNames.selectedState),
-      );
+      const activeElement =
+        this.choiceList.element.querySelector<HTMLElement>(
+          getClassNamesSelector(this.config.classNames.highlightedState),
+        ) ||
+        this.choiceList.element.querySelector<HTMLElement>(
+          getClassNamesSelector(this.config.classNames.selectedState),
+        );
 
       if (activeElement !== null && !isScrolledIntoView(activeElement, this.choiceList.element)) {
         // scrollIntoView can cause entire page scrolling, scrollToChildElement causes undesired animation
