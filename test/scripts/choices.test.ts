@@ -2239,6 +2239,48 @@ describe('choices', () => {
   });
 
   describe('events', () => {
+    describe('enter key with a delimiter', () => {
+      const enter = (value: string): void => {
+        instance.input.value = value;
+        instance.input.element.dispatchEvent(new Event('input'));
+        instance.input.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      };
+
+      it('adds separate text items and fires one change after updating the input', () => {
+        const changes: string[] = [];
+        passedElement.addEventListener('change', () => changes.push(passedElement.value));
+        enter('a,b');
+
+        expect(instance.getValue(true)).to.deep.equal(['a', 'b']);
+        expect(changes).to.deep.equal(['a,b']);
+        expect(instance.input.value).to.equal('');
+      });
+
+      it('applies the filter, duplicate check and item limit to individual values', () => {
+        instance.destroy();
+        instance = new Choices(passedElement, {
+          delimiter: '::',
+          duplicateItemsAllowed: false,
+          addItemFilter: (value) => value !== 'skip',
+          maxItemCount: 2,
+        });
+        enter('a::::a::skip::b::c');
+
+        expect(instance.getValue(true)).to.deep.equal(['a', 'b']);
+        expect(passedElement.value).to.equal('a::b');
+        expect(instance.input.value).to.equal('a::skip::c');
+      });
+
+      it('keeps the delimiter in a new select choice', () => {
+        document.body.innerHTML = '<select id="enter"></select>';
+        instance = new Choices('#enter', { addChoices: true });
+        instance.showDropdown();
+        enter('a,b');
+
+        expect(instance.getValue(true)).to.equal('a,b');
+      });
+    });
+
     describe('enter key without a matching choice', () => {
       const setup = (config: Partial<Options> = {}): Choices => {
         document.body.innerHTML =

@@ -1825,31 +1825,51 @@ class Choices {
     }
 
     // without a highlighted choice, the text can only be for a new one
-    if (!this._canAddItems() || !this._canAddUserChoices) {
+    if (!this._canAddUserChoices) {
       return;
     }
 
-    let addedItem = false;
+    const { delimiter, allowHtmlUserInput } = this.config;
+    const values = this._isTextElement && delimiter ? value.split(delimiter) : [value];
+    const remaining: string[] = [];
+    let lastAdded: string | undefined;
     this._store.withTxn(() => {
-      addedItem = this._findAndSelectChoiceByValue(value, true);
-      if (!addedItem) {
-        if (!this._canCreateItem(value)) {
+      values.forEach((item) => {
+        if (!item) {
           return;
         }
+        if (!this._canAddItems()) {
+          remaining.push(item);
 
-        this._addChoice(mapInputToChoice<string>(value, false, this.config.allowHtmlUserInput), true, true);
-        addedItem = true;
+          return;
+        }
+        if (!this._findAndSelectChoiceByValue(item, true)) {
+          if (!this._canCreateItem(item)) {
+            remaining.push(item);
+
+            return;
+          }
+          this._addChoice(mapInputToChoice<string>(item, false, allowHtmlUserInput), true, true);
+        }
+        lastAdded = item;
+      });
+
+      if (lastAdded) {
+        if (remaining.length) {
+          this.input.value = remaining.join(delimiter);
+          this.input.setWidth();
+        } else {
+          this.clearInput();
+        }
+        this.unhighlightAll();
       }
-
-      this.clearInput();
-      this.unhighlightAll();
     });
 
-    if (!addedItem) {
+    if (!lastAdded) {
       return;
     }
 
-    this._triggerChange(value);
+    this._triggerChange(lastAdded);
 
     if (this.config.closeDropdownOnSelect) {
       this.hideDropdown(true);
