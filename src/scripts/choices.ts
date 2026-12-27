@@ -573,6 +573,7 @@ class Choices {
 
     const request = requestAnimationFrame(() => {
       this._hideRequests.delete(request);
+      const wasActive = this.dropdown.isActive;
       this.dropdown.hide();
       this.containerOuter.close();
 
@@ -581,7 +582,10 @@ class Choices {
         this.input.blur();
       }
 
-      this.passedElement.triggerEvent(EventType.hideDropdown);
+      // picking a choice also blurs the input, so there can be more than one request for the same open dropdown
+      if (wasActive) {
+        this.passedElement.triggerEvent(EventType.hideDropdown);
+      }
     });
     this._hideRequests.add(request);
 
