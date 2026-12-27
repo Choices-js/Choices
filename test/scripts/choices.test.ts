@@ -2674,7 +2674,9 @@ describe('choices', () => {
           const select = new Choices('#direction-scroll', { allowHTML: false, shouldSort: false });
           const rowHeight = 37;
           Object.defineProperty(select.choiceList.element, 'offsetHeight', { configurable: true, value: 300 });
-          const choiceEls = Array.from(select.choiceList.element.querySelectorAll<HTMLElement>('.choices__item--choice'));
+          const choiceEls = Array.from(
+            select.choiceList.element.querySelectorAll<HTMLElement>('.choices__item--choice'),
+          );
           choiceEls.forEach((el, index) => {
             Object.defineProperty(el, 'offsetTop', { configurable: true, value: index * rowHeight });
             Object.defineProperty(el, 'offsetHeight', { configurable: true, value: rowHeight });
