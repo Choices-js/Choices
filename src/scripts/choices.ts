@@ -787,15 +787,15 @@ class Choices {
       if (replaceChoices) {
         this.clearChoices(true, replaceItems);
       }
-      const isDefaultValue = value === 'value';
-      const isDefaultLabel = label === 'label';
-      const mapFields = (choice: InputChoice): InputChoice =>
-        isDefaultLabel && isDefaultValue
-          ? choice
-          : {
-              ...choice,
-              value: choice[value],
-              label: choice[label],
+      const mapFields =
+        value === 'value' && label === 'label'
+          ? (choice: InputChoice): InputChoice => choice
+          : (choice: InputChoice): InputChoice => {
+              return {
+                ...choice,
+                value: choice[value],
+                label: choice[label],
+              };
             };
 
       choicesArrayOrFetcher.forEach((groupOrChoice: InputGroup | InputChoice) => {
@@ -808,8 +808,7 @@ class Choices {
 
           this._addGroup(mapInputToChoice<InputGroup>(group, true));
         } else {
-          const choice = mapFields(groupOrChoice);
-          const choiceFull = mapInputToChoice<InputChoice>(choice, false);
+          const choiceFull = mapInputToChoice<InputChoice>(mapFields(groupOrChoice), false);
           this._addChoice(choiceFull);
           if (choiceFull.placeholder && !this._hasNonChoicePlaceholder) {
             this._placeholderValue = unwrapStringForEscaped(choiceFull.label);
