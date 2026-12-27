@@ -2300,6 +2300,35 @@ describe('choices', () => {
         expect(search).toHaveBeenCalledWith('red dark blue');
       });
 
+      it('keeps the active search filter when refresh() reloads the options', () => {
+        document.body.innerHTML = `
+        <select id="refresh-search" multiple>
+          <option value="1">One</option>
+          <option value="2">Two</option>
+          <option value="3">Three</option>
+        </select>
+        `;
+        const choices = new Choices('#refresh-search', {
+          allowHTML: false,
+          searchEnabled: true,
+          shouldSort: false,
+        });
+        const listed = (): (string | undefined)[] =>
+          Array.from(choices.choiceList.element.querySelectorAll<HTMLElement>('[data-choice]')).map(
+            (el) => el.dataset.value,
+          );
+
+        choices.input.value = 'Two';
+        expect(choices._searchChoices('Two')).to.equal(1);
+        expect(listed()).to.deep.equal(['2']);
+
+        choices.refresh();
+
+        expect(choices._isSearching).to.equal(true);
+        expect(listed()).to.deep.equal(['2']);
+        choices.destroy();
+      });
+
       describe('fuse', () => {
         beforeEach(() => {
           process.env.CHOICES_SEARCH_FUSE = 'full';

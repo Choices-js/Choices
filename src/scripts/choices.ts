@@ -845,6 +845,10 @@ class Choices {
         });
       }
 
+      // clearStore() stops any active search, so remember it to re-apply below
+      const wasSearching = this._isSearching;
+      const searchValue = this.input.value;
+
       this.clearStore(false);
 
       const updateChoice = (choice: ChoiceFull): void => {
@@ -881,8 +885,8 @@ class Choices {
       this._addPredefinedChoices(choicesFromOptions, selectFirstOption, withEvents);
 
       // re-do search if required
-      if (this._isSearching) {
-        this._searchChoices(this.input.value);
+      if (wasSearching) {
+        this._searchChoices(searchValue);
       }
     });
 
