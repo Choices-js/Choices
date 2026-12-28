@@ -458,9 +458,9 @@ Pass an array of objects:
 
 **Type:** `String` **Default:** `,`
 
-**Input types affected:** `text`
+**Input types affected:** `text`, `select-multiple`
 
-**Usage:** What divides each value. The default delimiter separates each value with a comma: `"Value 1, Value 2, Value 3"`.
+**Usage:** What divides each value. The default delimiter separates each value with a comma: `"Value 1, Value 2, Value 3"`. In a `select-multiple`, it applies to choices added by the user, unless `singleModeForMultiSelect` is enabled.
 
 ### paste
 

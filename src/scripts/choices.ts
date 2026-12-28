@@ -1829,8 +1829,9 @@ class Choices {
       return;
     }
 
-    const { delimiter, allowHtmlUserInput } = this.config;
-    const values = this._isTextElement && delimiter ? value.split(delimiter) : [value];
+    const { delimiter, allowHtmlUserInput, singleModeForMultiSelect } = this.config;
+    const allowsMultiple = !this._isSelectOneElement && !singleModeForMultiSelect;
+    const values = allowsMultiple && delimiter ? value.split(delimiter) : [value];
     const remaining: string[] = [];
     let lastAdded: string | undefined;
     this._store.withTxn(() => {

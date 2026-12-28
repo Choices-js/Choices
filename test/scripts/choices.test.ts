@@ -2271,9 +2271,29 @@ describe('choices', () => {
         expect(instance.input.value).to.equal('a::skip::c');
       });
 
-      it('keeps the delimiter in a new select choice', () => {
-        document.body.innerHTML = '<select id="enter"></select>';
-        instance = new Choices('#enter', { addChoices: true });
+      it('adds and selects separate choices in a multiple select', () => {
+        document.body.innerHTML = '<select id="enter" multiple><option value="b">B</option></select>';
+        const select = document.querySelector('select') as HTMLSelectElement;
+        let changes = 0;
+        select.addEventListener('change', () => {
+          changes += 1;
+        });
+        instance = new Choices(select, { addChoices: true });
+        instance.showDropdown();
+        enter('a,b,c');
+
+        expect(instance.getValue(true)).to.deep.equal(['a', 'b', 'c']);
+        expect(Array.from(select.selectedOptions, ({ value }) => value)).to.have.members(['a', 'b', 'c']);
+        expect(changes).to.equal(1);
+        expect(instance.input.value).to.equal('');
+      });
+
+      it.each([
+        ['a single select', '', {}],
+        ['singleModeForMultiSelect', 'multiple', { singleModeForMultiSelect: true, maxItemCount: 1 }],
+      ])('keeps the delimiter in a new choice with %s', (_, attribute, config) => {
+        document.body.innerHTML = `<select id="enter" ${attribute}></select>`;
+        instance = new Choices('#enter', { addChoices: true, ...config });
         instance.showDropdown();
         enter('a,b');
 
