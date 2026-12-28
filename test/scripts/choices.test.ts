@@ -937,6 +937,51 @@ describe('choices', () => {
       });
     });
 
+    describe('hideDropdown event', () => {
+      const nextFrame = (): Promise<void> =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => resolve());
+        });
+      let select: Choices;
+      let onHide: Mock;
+
+      beforeEach(async () => {
+        document.body.innerHTML =
+          '<select id="hide"><option value="1">One</option><option value="2">Two</option></select>';
+        select = new Choices('#hide', { allowHTML: false });
+        onHide = vi.fn();
+        select.passedElement.element.addEventListener(EventType.hideDropdown, onHide);
+        select.showDropdown();
+        await nextFrame();
+      });
+
+      ['Enter', 'Escape'].forEach((key) => {
+        it(`triggers once when ${key} closes the dropdown and blurs the input`, async () => {
+          select.input.element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+          await nextFrame();
+
+          expect(select.dropdown.isActive).to.equal(false);
+          expect(onHide).toHaveBeenCalledTimes(1);
+
+          select.showDropdown();
+          await nextFrame();
+          select.hideDropdown();
+          await nextFrame();
+
+          expect(onHide).toHaveBeenCalledTimes(2);
+        });
+      });
+
+      it('triggers once and still blurs the input when hideDropdown is called twice', async () => {
+        select.hideDropdown(true);
+        select.hideDropdown();
+        await nextFrame();
+
+        expect(onHide).toHaveBeenCalledTimes(1);
+        expect(document.activeElement).not.to.equal(select.input.element);
+      });
+    });
+
     describe('leaving a search unfinished', () => {
       const nextFrame = (): Promise<void> =>
         new Promise((resolve) => {
