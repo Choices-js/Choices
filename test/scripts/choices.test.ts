@@ -2805,6 +2805,46 @@ describe('choices', () => {
           });
         });
       });
+
+      describe('text composition', () => {
+        let select: Choices;
+        const press = (key: string, keyCode: number, isComposing: boolean): boolean =>
+          select.input.element.dispatchEvent(
+            new KeyboardEvent('keydown', { key, keyCode, isComposing, bubbles: true }),
+          );
+
+        beforeEach(() => {
+          document.body.innerHTML = `
+            <select id="composition">
+              <option value="">City</option>
+              <option value="seoul">서울</option>
+              <option value="seosan">서산</option>
+            </select>`;
+          select = new Choices('#composition', { allowHTML: false, shouldSort: false });
+
+          // the first key opens the dropdown
+          press('ㅅ', 229, false);
+          select.input.element.value = '서';
+          select.input.element.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        });
+
+        it.each([
+          ['the text is being composed', true],
+          ['the composition has just ended, as in Safari', false],
+        ])('leaves the keys to the input method when %s', (_, isComposing) => {
+          ['ArrowDown', 'Enter', 'Escape'].forEach((key) => press(key, 229, isComposing));
+          expect(select.dropdown.isActive).to.equal(true);
+          expect(select.getValue(true)).to.equal('');
+
+          press('Enter', 13, false);
+          expect(select.getValue(true)).to.equal('seoul');
+        });
+
+        it('picks the choice when Enter has its own key code, as in Chrome on Android', () => {
+          press('Enter', 13, true);
+          expect(select.getValue(true)).to.equal('seoul');
+        });
+      });
     });
 
     describe('mouseover', () => {
