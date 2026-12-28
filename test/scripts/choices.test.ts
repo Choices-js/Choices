@@ -2308,25 +2308,25 @@ describe('choices', () => {
           <option value="3">Three</option>
         </select>
         `;
-        const choices = new Choices('#refresh-search', {
+        const refreshChoices = new Choices('#refresh-search', {
           allowHTML: false,
           searchEnabled: true,
           shouldSort: false,
         });
         const listed = (): (string | undefined)[] =>
-          Array.from(choices.choiceList.element.querySelectorAll<HTMLElement>('[data-choice]')).map(
+          Array.from(refreshChoices.choiceList.element.querySelectorAll<HTMLElement>('[data-choice]')).map(
             (el) => el.dataset.value,
           );
 
-        choices.input.value = 'Two';
-        expect(choices._searchChoices('Two')).to.equal(1);
+        refreshChoices.input.value = 'Two';
+        expect(refreshChoices._searchChoices('Two')).to.equal(1);
         expect(listed()).to.deep.equal(['2']);
 
-        choices.refresh();
+        refreshChoices.refresh();
 
-        expect(choices._isSearching).to.equal(true);
+        expect(refreshChoices._isSearching).to.equal(true);
         expect(listed()).to.deep.equal(['2']);
-        choices.destroy();
+        refreshChoices.destroy();
       });
 
       describe('fuse', () => {
