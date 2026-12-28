@@ -1612,8 +1612,8 @@ class Choices {
       passive: true,
     });
 
-    if (inputElement.form) {
-      inputElement.form.addEventListener('reset', this._onFormReset, {
+    if (passedElement.form) {
+      passedElement.form.addEventListener('reset', this._onFormReset, {
         passive: true,
       });
     }
@@ -1656,8 +1656,8 @@ class Choices {
     inputElement.removeEventListener('focus', this._onFocus);
     inputElement.removeEventListener('blur', this._onBlur);
 
-    if (inputElement.form) {
-      inputElement.form.removeEventListener('reset', this._onFormReset);
+    if (passedElement.form) {
+      passedElement.form.removeEventListener('reset', this._onFormReset);
     }
 
     if (passedElement.hasAttribute('required')) {
