@@ -63,6 +63,7 @@ export const DEFAULT_CONFIG: Options = {
   searchResultLimit: 4,
   searchFields: ['label', 'value'],
   searchIgnoreAccents: true,
+  searcher: null,
   position: 'auto',
   resetScrollPosition: true,
   shouldSort: true,

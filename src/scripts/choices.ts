@@ -336,7 +336,7 @@ class Choices {
       return;
     }
 
-    this._searcher = getSearcher<ChoiceFull>(this.config);
+    this._searcher = this.config.searcher || getSearcher<ChoiceFull>(this.config);
     this._loadChoices();
     this._createTemplates();
     this._createElements();

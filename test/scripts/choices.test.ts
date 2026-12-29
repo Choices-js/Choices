@@ -12,6 +12,7 @@ import { WrappedSelect, WrappedInput, Dropdown, Input } from '../../src/scripts/
 import { removeItem } from '../../src/scripts/actions/items';
 import templates from '../../src/scripts/templates';
 import { ChoiceFull } from '../../src/scripts/interfaces/choice-full';
+import { Searcher, SearchResult } from '../../src/scripts/interfaces/search';
 import { SearchByFuse } from '../../src/scripts/search/fuse';
 import { SearchByKMP } from '../../src/scripts/search/kmp';
 import { SearchByPrefixFilter } from '../../src/scripts/search/prefix-filter';
@@ -2343,6 +2344,40 @@ describe('choices', () => {
         instance._searchChoices(' red  dark   blue ');
 
         expect(search).toHaveBeenCalledWith('red dark blue');
+      });
+
+      it('uses a searcher given in the options', () => {
+        const indexed: ChoiceFull[][] = [];
+        const searcher: Searcher<ChoiceFull> = {
+          reset(): void {
+            indexed.length = 0;
+          },
+          isEmptyIndex(): boolean {
+            return indexed.length === 0;
+          },
+          index(data: ChoiceFull[]): void {
+            indexed.push(data);
+          },
+          search(needle: string): SearchResult<ChoiceFull>[] {
+            const choice = indexed[0].find((item) => item.label === needle);
+
+            return choice ? [{ item: choice, score: 0, rank: 1 }] : [];
+          },
+        };
+
+        instance.destroy();
+        document.body.innerHTML = '<select data-choice multiple></select>';
+        instance = new Choices('[data-choice]', {
+          choices,
+          allowHTML: false,
+          searchEnabled: true,
+          searcher,
+        });
+
+        expect(instance._searcher).to.equal(searcher);
+        expect(instance._searchChoices('Test 2')).to.equal(1);
+        expect(indexed).to.have.length(1);
+        expect(instance._searchChoices('nothing here')).to.equal(0);
       });
 
       describe('fuse', () => {
