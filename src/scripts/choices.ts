@@ -5,7 +5,7 @@ import { Container, Dropdown, Input, List, WrappedInput, WrappedSelect } from '.
 import { DEFAULT_CONFIG } from './defaults';
 import { InputChoice } from './interfaces/input-choice';
 import { InputGroup } from './interfaces/input-group';
-import { Options, ObjectsInConfig } from './interfaces/options';
+import { Options, ObjectsInConfig, UserOptions } from './interfaces/options';
 import { StateChangeSet } from './interfaces/state';
 import {
   addClassesToElement,
@@ -165,7 +165,7 @@ class Choices {
 
   constructor(
     element: string | Element | HTMLInputElement | HTMLSelectElement = '[data-choice]',
-    userConfig: Partial<Options> = {},
+    userConfig: UserOptions = {},
   ) {
     const { defaults } = Choices;
     this.config = {

@@ -8,6 +8,11 @@ import { CallbackOnCreateTemplatesFn } from './templates';
 
 export const ObjectsInConfig: string[] = ['fuseOptions', 'classNames'];
 
+/** Constructor overrides are merged with the default class names before use. */
+export type UserOptions = Omit<Partial<Options>, 'classNames'> & {
+  classNames?: Partial<ClassNames>;
+};
+
 /**
  * Choices options interface
  *
