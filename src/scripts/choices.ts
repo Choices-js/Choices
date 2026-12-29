@@ -2388,7 +2388,7 @@ class Choices {
     containerInner.element.appendChild(this.itemList.element);
     dropdownElement.appendChild(this.choiceList.element);
 
-    if (this._isSelectElement && this.config.searchEnabled) {
+    if (this._isSelectElement) {
       const list = this.choiceList.element;
       list.id = list.id || `${this._baseId}-listbox`;
       containerOuter.element.setAttribute('aria-controls', list.id);

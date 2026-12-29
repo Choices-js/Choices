@@ -300,7 +300,7 @@ describe('choices', () => {
     });
   });
 
-  describe('searchable select accessibility', () => {
+  describe('select accessibility', () => {
     it('links each combobox and search input to its labelled choice list', () => {
       document.body.innerHTML = `
         <label id="fruit-label" for="fruit">Fruit</label>
@@ -328,6 +328,28 @@ describe('choices', () => {
       expect(fruit.choiceList.element.id).not.to.equal(color.choiceList.element.id);
       fruit.destroy();
       color.destroy();
+    });
+
+    it('exposes one listbox, controlled by a combobox, when search is disabled', () => {
+      document.body.innerHTML = `
+        <label id="color-label" for="color">Color</label>
+        <select id="color"><option>Red</option><option>Blue</option></select>
+      `;
+
+      const choices = new Choices('#color', { labelId: 'color-label', searchEnabled: false });
+      const outer = choices.containerOuter.element;
+      const list = choices.choiceList.element;
+
+      expect(outer.getAttribute('role')).to.equal('combobox');
+      expect(outer.hasAttribute('aria-autocomplete')).to.equal(false);
+      expect(outer.getAttribute('aria-haspopup')).to.equal('listbox');
+      expect(outer.querySelectorAll('[role="listbox"]')).to.have.lengthOf(1);
+      expect(choices.itemList.element.textContent).to.equal('Red');
+      expect(choices.itemList.element.querySelector('[role="option"]')).to.equal(null);
+      expect(list.id).not.to.equal('');
+      expect(outer.getAttribute('aria-controls')).to.equal(list.id);
+      expect(list.getAttribute('aria-labelledby')).to.equal('color-label');
+      choices.destroy();
     });
 
     const attributes = 'required aria-describedby="hint" aria-invalid="true"';
