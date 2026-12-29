@@ -301,6 +301,47 @@ describe('choices', () => {
   });
 
   describe('searchable select accessibility', () => {
+    it('keeps multiple select remove buttons outside listbox options', () => {
+      document.body.innerHTML = `
+        <select id="fruit" multiple>
+          <option value="apple" selected>Apple</option>
+          <option value="pear">Pear</option>
+        </select>
+      `;
+      const choices = new Choices('#fruit', { removeItemButton: true });
+      const items = choices.itemList.element;
+      const list = choices.choiceList.element;
+
+      expect(items.getAttribute('role')).to.equal('list');
+      expect(items.querySelector('[role="listitem"] button')?.getAttribute('aria-label')).to.equal(
+        'Remove item: Apple',
+      );
+      expect(items.querySelector('[aria-selected]')).to.equal(null);
+      expect(list.getAttribute('role')).to.equal('listbox');
+      expect(list.getAttribute('aria-multiselectable')).to.equal('true');
+      expect(list.querySelector('[role="option"]')?.getAttribute('data-value')).to.equal('pear');
+
+      choices.setChoiceByValue('pear');
+      expect(items.querySelectorAll('[role="listitem"] button')).to.have.length(2);
+      choices.destroy();
+    });
+
+    it('preserves selected option roles when remove buttons are disabled', () => {
+      document.body.innerHTML = `
+        <select id="fruit" multiple><option selected>Apple</option></select>
+        <select id="color"><option selected>Red</option></select>
+      `;
+      const fruit = new Choices('#fruit');
+      const color = new Choices('#color');
+
+      [fruit, color].forEach((choices) => {
+        const items = choices.itemList.element;
+        expect(items.getAttribute('role')).to.equal('listbox');
+        expect(items.querySelector('[role="option"]')?.getAttribute('aria-selected')).to.equal('true');
+        choices.destroy();
+      });
+    });
+
     it('links each combobox and search input to its labelled choice list', () => {
       document.body.innerHTML = `
         <label id="fruit-label" for="fruit">Fruit</label>

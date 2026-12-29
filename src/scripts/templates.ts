@@ -119,7 +119,8 @@ const templates: TemplatesInterface = {
     addClassesToElement(div, isSelectOneElement ? listSingle : listItems);
 
     if (this._isSelectElement && searchEnabled) {
-      div.setAttribute('role', 'listbox');
+      // The dropdown is the listbox. Remove buttons need to live outside its options.
+      div.setAttribute('role', this._isSelectMultipleElement && this.config.removeItemButton ? 'list' : 'listbox');
     }
 
     return div;
@@ -142,6 +143,7 @@ const templates: TemplatesInterface = {
       removeItemButtonAlignLeft,
       removeItemIconText,
       removeItemLabelText,
+      searchEnabled,
       classNames: { item, button, highlightedState, itemSelectable, placeholder },
     }: TemplateOptions,
     choice: ChoiceFull,
@@ -169,7 +171,9 @@ const templates: TemplatesInterface = {
     if (choice.disabled || this.containerOuter.isDisabled) {
       div.setAttribute('aria-disabled', 'true');
     }
-    if (this._isSelectElement) {
+    if (this._isSelectMultipleElement && searchEnabled && removeItemButton) {
+      div.setAttribute('role', 'listitem');
+    } else if (this._isSelectElement) {
       div.setAttribute('aria-selected', 'true');
       div.setAttribute('role', 'option');
     }
