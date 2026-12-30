@@ -2744,8 +2744,23 @@ describe('choices', () => {
           expect(select.choiceList.element.scrollTop).to.equal(optionTop(expectedIndex));
         });
 
-        it('scrolls to the selected option when opened without a highlighted choice', async () => {
+        it('stays at the top when opened without a highlighted choice', async () => {
+          const { select } = setupScrollableSelect();
+          select.choiceList.element.scrollTop = 900;
+          select.showDropdown();
+
+          await new Promise((resolve) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => resolve(true));
+            });
+          });
+
+          expect(select.choiceList.element.scrollTop).to.equal(0);
+        });
+
+        it('scrolls to the selected option when resetScrollPosition is false', async () => {
           const { select, optionTop } = setupScrollableSelect();
+          select.config.resetScrollPosition = false;
           select.showDropdown();
 
           await new Promise((resolve) => {
