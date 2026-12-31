@@ -3,6 +3,8 @@ import { InputChoice } from './input-choice';
 import { ClassNames } from './class-names';
 import { PositionOptionsType } from './position-options-type';
 import { Types } from './types';
+import { Searcher } from './search';
+import { ChoiceFull } from './choice-full';
 import { CallbackOnCreateTemplatesFn } from './templates';
 export declare const ObjectsInConfig: string[];
 /**
@@ -336,6 +338,16 @@ export interface Options {
      * @default true
      */
     searchIgnoreAccents: boolean;
+    /**
+     * A searcher to use instead of the built-in one. It must follow the [Searcher] interface:
+     * `index` the choices, `search` a value, and `reset` when the choices change.
+     * When omitted, Choices uses its built-in search.
+     *
+     * **Input types affected:** select-one, select-multiple
+     *
+     * @default null
+     */
+    searcher: Searcher<ChoiceFull> | null;
     /**
      * Whether the dropdown should appear above `(top)` or below `(bottom)` the input. By default, if there is not enough space within the window the dropdown will appear above the input, otherwise below it.
      *

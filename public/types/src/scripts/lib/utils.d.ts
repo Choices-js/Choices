@@ -14,6 +14,7 @@ export declare const unwrapStringForRaw: (s?: StringUntrusted | StringPreEscaped
 export declare const unwrapStringForEscaped: (s?: StringUntrusted | StringPreEscaped | string) => string;
 export declare const unwrapStringForSearch: (s: unknown) => string;
 /**
+ * Removes accents, and the Hebrew and Arabic marks which are optional in writing: vowel marks, hamza and madda.
  * Other combining marks are kept, as they make different words in Hindi, Thai and Japanese, among others.
  * NFC puts those back together, so that a search does not match only part of a character.
  */

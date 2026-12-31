@@ -230,13 +230,14 @@ var unwrapStringForSearch = function (s) {
     return "".concat(s);
 };
 /**
+ * Removes accents, and the Hebrew and Arabic marks which are optional in writing: vowel marks, hamza and madda.
  * Other combining marks are kept, as they make different words in Hindi, Thai and Japanese, among others.
  * NFC puts those back together, so that a search does not match only part of a character.
  */
 var removeAccents = function (s) {
     return s
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u064b-\u065f\u0670]/g, '')
         .normalize('NFC');
 };
 var normaliseForSearch = function (s, ignoreAccents) {
@@ -1023,6 +1024,7 @@ var DEFAULT_CONFIG = {
     searchResultLimit: 4,
     searchFields: ['label', 'value'],
     searchIgnoreAccents: true,
+    searcher: null,
     position: 'auto',
     resetScrollPosition: true,
     shouldSort: true,
@@ -1931,7 +1933,7 @@ var Choices = /** @class */ (function () {
         if (this.initialised || this.initialisedOK !== undefined) {
             return;
         }
-        this._searcher = getSearcher(this.config);
+        this._searcher = this.config.searcher || getSearcher(this.config);
         this._loadChoices();
         this._createTemplates();
         this._createElements();
@@ -2108,7 +2110,8 @@ var Choices = /** @class */ (function () {
         }
         requestAnimationFrame(function () {
             _this.passedElement.triggerEvent(EventType.showDropdown);
-            var activeElement = _this.choiceList.element.querySelector(getClassNamesSelector(_this.config.classNames.selectedState));
+            var activeElement = _this.choiceList.element.querySelector(getClassNamesSelector(_this.config.classNames.highlightedState)) ||
+                _this.choiceList.element.querySelector(getClassNamesSelector(_this.config.classNames.selectedState));
             if (activeElement !== null && !isScrolledIntoView(activeElement, _this.choiceList.element)) {
                 // scrollIntoView can cause entire page scrolling, scrollToChildElement causes undesired animation
                 _this.choiceList.element.scrollTop = activeElement.offsetTop;
@@ -2128,13 +2131,17 @@ var Choices = /** @class */ (function () {
         this._removeHighlightedChoices();
         var request = requestAnimationFrame(function () {
             _this._hideRequests.delete(request);
+            var wasActive = _this.dropdown.isActive;
             _this.dropdown.hide();
             _this.containerOuter.close();
             if (!preventInputBlur && _this._canSearch) {
                 _this.input.removeActiveDescendant();
                 _this.input.blur();
             }
-            _this.passedElement.triggerEvent(EventType.hideDropdown);
+            // picking a choice also blurs the input, so there can be more than one request for the same open dropdown
+            if (wasActive) {
+                _this.passedElement.triggerEvent(EventType.hideDropdown);
+            }
         });
         this._hideRequests.add(request);
         return this;
@@ -2154,7 +2161,9 @@ var Choices = /** @class */ (function () {
         this._store.withTxn(function () {
             items.forEach(function (value) {
                 if (value) {
-                    _this._addChoice(mapInputToChoice(value, false));
+                    var choice = mapInputToChoice(value, false);
+                    choice.selected = true;
+                    _this._addChoice(choice);
                 }
             });
         });
@@ -2302,21 +2311,18 @@ var Choices = /** @class */ (function () {
             if (replaceChoices) {
                 _this.clearChoices(true, replaceItems);
             }
-            var isDefaultValue = value === 'value';
-            var isDefaultLabel = label === 'label';
-            var mapFields = function (choice) {
-                return isDefaultLabel && isDefaultValue
-                    ? choice
-                    : __assign(__assign({}, choice), { value: choice[value], label: choice[label] });
-            };
+            var mapFields = value === 'value' && label === 'label'
+                ? function (choice) { return choice; }
+                : function (choice) {
+                    return __assign(__assign({}, choice), { value: choice[value], label: choice[label] });
+                };
             choicesArrayOrFetcher.forEach(function (groupOrChoice) {
                 if ('choices' in groupOrChoice) {
                     var group = __assign(__assign({}, groupOrChoice), { label: groupOrChoice[label] || groupOrChoice.label, choices: groupOrChoice.choices.map(mapFields) });
                     _this._addGroup(mapInputToChoice(group, true));
                 }
                 else {
-                    var choice = mapFields(groupOrChoice);
-                    var choiceFull = mapInputToChoice(choice, false);
+                    var choiceFull = mapInputToChoice(mapFields(groupOrChoice), false);
                     _this._addChoice(choiceFull);
                     if (choiceFull.placeholder && !_this._hasNonChoicePlaceholder) {
                         _this._placeholderValue = unwrapStringForEscaped(choiceFull.label);
@@ -2356,6 +2362,9 @@ var Choices = /** @class */ (function () {
                     }
                 });
             }
+            // clearStore() stops any active search, so remember it to re-apply below
+            var wasSearching = _this._isSearching;
+            var searchValue = _this.input.value;
             _this.clearStore(false);
             var updateChoice = function (choice) {
                 if (deselectAll) {
@@ -2387,8 +2396,8 @@ var Choices = /** @class */ (function () {
             // load new choices & items
             _this._addPredefinedChoices(choicesFromOptions, selectFirstOption, withEvents);
             // re-do search if required
-            if (_this._isSearching) {
-                _this._searchChoices(_this.input.value);
+            if (wasSearching) {
+                _this._searchChoices(searchValue);
             }
         });
         return this;
@@ -3008,8 +3017,8 @@ var Choices = /** @class */ (function () {
         inputElement.addEventListener('blur', this._onBlur, {
             passive: true,
         });
-        if (inputElement.form) {
-            inputElement.form.addEventListener('reset', this._onFormReset, {
+        if (passedElement.form) {
+            passedElement.form.addEventListener('reset', this._onFormReset, {
                 passive: true,
             });
         }
@@ -3043,8 +3052,8 @@ var Choices = /** @class */ (function () {
         inputElement.removeEventListener('input', this._onInput);
         inputElement.removeEventListener('focus', this._onFocus);
         inputElement.removeEventListener('blur', this._onBlur);
-        if (inputElement.form) {
-            inputElement.form.removeEventListener('reset', this._onFormReset);
+        if (passedElement.form) {
+            passedElement.form.removeEventListener('reset', this._onFormReset);
         }
         if (passedElement.hasAttribute('required')) {
             passedElement.removeEventListener('change', this._onChange);
@@ -3104,6 +3113,13 @@ var Choices = /** @class */ (function () {
                     event.preventDefault();
                 }
             }
+        }
+        // keyCode 229: the input method uses this key itself, e.g. Enter to confirm a Japanese word. Chrome and Safari on
+        // macOS still report the real `key`. `isComposing` is no substitute: it is already false for that Enter in Safari,
+        // and it can be true in Chrome on Android for an Enter that should pick a choice.
+        // https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event#keydown_events_with_ime
+        if (event.keyCode === 229) {
+            return;
         }
         switch (key) {
             case 'a':
