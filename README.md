@@ -508,7 +508,7 @@ Pass an array of objects:
 
 **Input types affected:** `select-one`, `select-multiple`
 
-**Usage:** Whether a search ignores accents, so that `cafe` finds `Café` and the other way round.
+**Usage:** Whether a search ignores accents, so that `cafe` finds `Café` and the other way round. This includes the optional marks in Arabic and Hebrew, so that `احمد` finds `أحمد`.
 
 ### searchFloor
 
