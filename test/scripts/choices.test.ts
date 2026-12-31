@@ -1698,7 +1698,33 @@ describe('choices', () => {
         it('sets each value', () => {
           expect(_addChoiceStub).callCount(2);
           expect(_addChoiceStub).toHaveBeenNthCalledWith(1, mapInputToChoice(value1, false));
-          expect(_addChoiceStub).toHaveBeenNthCalledWith(2, mapInputToChoice(value2 as ChoiceFull, false));
+          expect(_addChoiceStub).toHaveBeenNthCalledWith(2, {
+            ...mapInputToChoice(value2 as ChoiceFull, false),
+            selected: true,
+          });
+        });
+      });
+    });
+
+    describe('setValue with objects', () => {
+      const values = [
+        { value: 'one', label: 'Label One' },
+        { value: 'two', label: 'Label Two' },
+      ];
+
+      [
+        { html: '<input type="text" id="set-value" />', expected: ['one', 'two'] },
+        { html: '<select id="set-value" multiple></select>', expected: ['one', 'two'] },
+        { html: '<select id="set-value"></select>', expected: 'two' },
+      ].forEach(({ html, expected }) => {
+        it(`adds them as items to ${html}`, () => {
+          document.body.innerHTML = html;
+          const choices = new Choices('#set-value', { allowHTML: false });
+
+          choices.setValue(values);
+
+          expect(choices.getValue(true)).to.deep.equal(expected);
+          expect(choices.itemList.element.textContent).to.contain('Label Two');
         });
       });
     });

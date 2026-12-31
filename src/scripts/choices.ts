@@ -612,7 +612,9 @@ class Choices {
     this._store.withTxn(() => {
       items.forEach((value: string | InputChoice) => {
         if (value) {
-          this._addChoice(mapInputToChoice(value, false));
+          const choice = mapInputToChoice(value, false);
+          choice.selected = true;
+          this._addChoice(choice);
         }
       });
     });
