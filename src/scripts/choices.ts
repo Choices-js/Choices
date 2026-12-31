@@ -900,6 +900,10 @@ class Choices {
     if (!choice) {
       return this;
     }
+    choice.element?.remove();
+    if (choice.selected && this._isSelectOneElement) {
+      (this.passedElement.element as HTMLSelectElement).selectedIndex = -1;
+    }
     this._clearNotice();
     this._store.dispatch(removeChoice(choice));
     // @todo integrate with Store
