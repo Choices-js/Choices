@@ -2756,6 +2756,41 @@ describe('choices', () => {
         });
       });
 
+      describe('searching after a key is pressed while a direction key is held', () => {
+        const nextFrame = (): Promise<unknown> =>
+          new Promise((resolve) => {
+            requestAnimationFrame(resolve);
+          });
+        const send = (type: string, key: string): boolean =>
+          (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent(type, { key, bubbles: true }));
+
+        it.each(['Enter', 'Escape', 'Tab'])('filters the choices when reopened after %s', async (key) => {
+          document.body.innerHTML = `
+            <select id="held-key">
+              <option value="1">Alpha</option><option value="2">Beta</option><option value="3">Gamma</option>
+            </select>`;
+          const select = new Choices('#held-key', { allowHTML: false, shouldSort: false });
+          select.containerOuter.element.focus();
+
+          send('keydown', 'ArrowDown');
+          send('keydown', key);
+          select.hideDropdown();
+          await nextFrame();
+          select.containerOuter.element.focus();
+          send('keyup', 'ArrowDown');
+          send('keyup', key);
+
+          send('keydown', 'ArrowDown');
+          expect(document.activeElement).to.equal(select.input.element);
+          send('keyup', 'ArrowDown');
+
+          select.input.element.value = 'gam';
+          select.input.element.dispatchEvent(new InputEvent('input', { bubbles: true }));
+          const labels = Array.from(select.choiceList.element.children).map((el) => el.textContent?.trim());
+          expect(labels).to.deep.equal(['Gamma']);
+        });
+      });
+
       describe('select key', () => {
         it(`calls _onSelectKey with the expected arguments`, () => {
           const event = {

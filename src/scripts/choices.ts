@@ -1671,6 +1671,7 @@ class Choices {
   _onKeyDown(event: KeyboardEvent): void {
     const key = event.key as KeyTypes;
     const hasActiveDropdown = this.dropdown.isActive;
+    this._canSearch = this.config.searchEnabled;
     /*
     See:
     https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key
