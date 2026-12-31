@@ -2380,6 +2380,35 @@ describe('choices', () => {
         expect(instance._searchChoices('nothing here')).to.equal(0);
       });
 
+      it('keeps the active search filter when refresh() reloads the options', () => {
+        document.body.innerHTML = `
+        <select id="refresh-search" multiple>
+          <option value="1">One</option>
+          <option value="2">Two</option>
+          <option value="3">Three</option>
+        </select>
+        `;
+        const refreshChoices = new Choices('#refresh-search', {
+          allowHTML: false,
+          searchEnabled: true,
+          shouldSort: false,
+        });
+        const listed = (): (string | undefined)[] =>
+          Array.from(refreshChoices.choiceList.element.querySelectorAll<HTMLElement>('[data-choice]')).map(
+            (el) => el.dataset.value,
+          );
+
+        refreshChoices.input.value = 'Two';
+        expect(refreshChoices._searchChoices('Two')).to.equal(1);
+        expect(listed()).to.deep.equal(['2']);
+
+        refreshChoices.refresh();
+
+        expect(refreshChoices._isSearching).to.equal(true);
+        expect(listed()).to.deep.equal(['2']);
+        refreshChoices.destroy();
+      });
+
       describe('fuse', () => {
         beforeEach(() => {
           process.env.CHOICES_SEARCH_FUSE = 'full';
