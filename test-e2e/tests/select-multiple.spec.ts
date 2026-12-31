@@ -1227,5 +1227,16 @@ describe(`Choices - select multiple`, () => {
         });
       });
     });
+
+    describe('wrapped in a label', () => {
+      const testId = 'wrapped-in-label';
+
+      test('opens the dropdown on click', async ({ page, bundle }) => {
+        const suite = new SelectTestSuit(page, bundle, testUrl, testId);
+        await suite.start();
+        await suite.wrapper.click();
+        await suite.expectVisibleDropdown();
+      });
+    });
   });
 });
