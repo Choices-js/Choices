@@ -85,7 +85,7 @@ const templates: TemplatesInterface = {
     }
 
     if (isSelectElement) {
-      div.setAttribute('role', searchEnabled ? 'combobox' : 'listbox');
+      div.setAttribute('role', 'combobox');
       if (searchEnabled) {
         div.setAttribute('aria-autocomplete', 'list');
       } else if (!labelId) {
@@ -142,6 +142,7 @@ const templates: TemplatesInterface = {
       removeItemButtonAlignLeft,
       removeItemIconText,
       removeItemLabelText,
+      searchEnabled,
       classNames: { item, button, highlightedState, itemSelectable, placeholder },
     }: TemplateOptions,
     choice: ChoiceFull,
@@ -169,7 +170,8 @@ const templates: TemplatesInterface = {
     if (choice.disabled || this.containerOuter.isDisabled) {
       div.setAttribute('aria-disabled', 'true');
     }
-    if (this._isSelectElement) {
+    // Without search, the item list is not a listbox, so its items can't be options
+    if (this._isSelectElement && searchEnabled) {
       div.setAttribute('aria-selected', 'true');
       div.setAttribute('role', 'option');
     }

@@ -101,7 +101,7 @@ describe('templates', () => {
             <div
               class="${options.classNames.containerOuter}"
               data-type="${passedElementType}"
-              role="listbox"
+              role="combobox"
               tabindex="0"
               aria-haspopup="true"
               aria-expanded="false"
@@ -135,7 +135,7 @@ describe('templates', () => {
             <div
               class="${getClassNames(options.classNames.containerOuter).join(' ')}"
               data-type="${passedElementType}"
-              role="listbox"
+              role="combobox"
               aria-haspopup="true"
               aria-expanded="false"
               dir="${direction}"
@@ -168,7 +168,7 @@ describe('templates', () => {
             <div
               class="${getClassNames(options.classNames.containerOuter).join(' ')}"
               data-type="${passedElementType}"
-              role="listbox"
+              role="combobox"
               tabindex="0"
               aria-haspopup="true"
               aria-expanded="false"
