@@ -782,7 +782,7 @@ Return type must be safe to insert into HTML (ie use the 1st argument which is s
 
 ```js
 const example = new Choices(element, {
-  valueComparer: (a, b) => value.trim() === b.trim(),
+  valueComparer: (a, b) => a.trim() === b.trim(),
 });
 ```
 
