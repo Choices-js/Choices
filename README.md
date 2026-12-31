@@ -166,6 +166,7 @@ import "choices.js/public/assets/styles/choices.css";
     searchResultLimit: 4,
     searchFields: ['label', 'value'],
     searchIgnoreAccents: true,
+    searcher: null,
     position: 'auto',
     resetScrollPosition: true,
     shouldSort: true,
@@ -509,6 +510,29 @@ Pass an array of objects:
 **Input types affected:** `select-one`, `select-multiple`
 
 **Usage:** Whether a search ignores accents, so that `cafe` finds `Café` and the other way round. This includes the optional marks in Arabic and Hebrew, so that `احمد` finds `أحمد`.
+
+### searcher
+
+**Type:** `Searcher<ChoiceFull>` **Default:** `null`
+
+**Input types affected:** `select-one`, `select-multiple`
+
+**Usage:** A searcher to use instead of the built-in one. It must follow the `Searcher<ChoiceFull>` interface:
+When omitted, Choices uses its built-in search.
+
+```ts
+interface SearchResult<ChoiceFull> {
+    item: T;
+    score: number;
+    rank: number;
+}
+interface Searcher<ChoiceFull> {
+    reset(): void;
+    isEmptyIndex(): boolean;
+    index(data: T[]): void;
+    search(needle: string): SearchResult<T>[];
+}
+```
 
 ### searchFloor
 
