@@ -143,13 +143,14 @@ export const unwrapStringForSearch = (s: unknown): string => {
 };
 
 /**
+ * Removes accents, and the Hebrew and Arabic marks which are optional in writing: vowel marks, hamza and madda.
  * Other combining marks are kept, as they make different words in Hindi, Thai and Japanese, among others.
  * NFC puts those back together, so that a search does not match only part of a character.
  */
 export const removeAccents = (s: string): string =>
   s
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u064b-\u065f\u0670]/g, '')
     .normalize('NFC');
 
 export const normaliseForSearch = (s: unknown, ignoreAccents: boolean): string => {
