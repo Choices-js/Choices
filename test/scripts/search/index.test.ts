@@ -190,10 +190,12 @@ describe('search', () => {
   });
 
   describe('searchIgnoreAccents', () => {
-    const words = ['Café', 'Cafe\u0301 au lait', 'cafe', 'İzmir', 'が', '각', 'की'].map((label) => ({
-      label,
-      value: '',
-    }));
+    const words = ['Café', 'Cafe\u0301 au lait', 'cafe', 'İzmir', 'が', '각', 'की', 'أحمد', 'مُحَمَّد', 'שָׁלוֹם'].map(
+      (label) => ({
+        label,
+        value: '',
+      }),
+    );
     const searchers: [string, string, (config: Options) => Searcher<SearchableShape>][] = [
       ['fuse-full', 'full', (config) => new SearchByFuse<SearchableShape>(config)],
       ['fuse-basic', 'basic', (config) => new SearchByFuse<SearchableShape>(config)],
@@ -220,6 +222,13 @@ describe('search', () => {
           expect(search('CAFÉ')).toEqual(all);
           expect(search('cafe\u0301')).toEqual(all);
           expect(search('izmir')).toEqual(['İzmir']);
+        });
+
+        it('finds Arabic and Hebrew words with and without marks', () => {
+          expect(search('احمد')).toEqual(['أحمد']);
+          expect(search('أحمد')).toEqual(['أحمد']);
+          expect(search('محمد')).toEqual(['مُحَمَّد']);
+          expect(search('שלום')).toEqual(['שָׁלוֹם']);
         });
 
         it('keeps marks which are not accents', () => {
