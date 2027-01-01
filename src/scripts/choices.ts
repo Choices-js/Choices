@@ -1499,7 +1499,7 @@ class Choices {
 
           return false;
         }
-        if (!config.duplicateItemsAllowed) {
+        if (!config.duplicateItemsAllowed && foundChoice.selected) {
           canAddItem = false;
           notice = resolveNoticeFunction(config.uniqueItemText, value, undefined);
         }
@@ -2251,8 +2251,14 @@ class Choices {
     }
 
     const { config } = this;
-    if (!config.duplicateItemsAllowed && this._store.choices.find((c) => config.valueComparer(c.value, choice.value))) {
-      return;
+    const existing =
+      !config.duplicateItemsAllowed && this._store.choices.find((c) => config.valueComparer(c.value, choice.value));
+    if (existing) {
+      if (!this._isTextElement || existing.selected) {
+        return;
+      }
+      // the store keeps the removed items of a text input
+      this._store.dispatch(removeChoice(existing));
     }
 
     // Generate unique id, in-place update is required so chaining _addItem works as expected
@@ -2305,6 +2311,8 @@ class Choices {
 
       this._addChoice(item, withEvents);
     });
+    // a duplicate which is not allowed never got an id, and can not be picked
+    group.choices = group.choices.filter((item) => item.id);
   }
 
   _createTemplates(): void {
