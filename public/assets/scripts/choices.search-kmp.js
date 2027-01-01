@@ -1,4 +1,4 @@
-/*! choices.js v11.2.4 | © 2026 Josh Johnson | https://github.com/Choices-js/Choices#readme */
+/*! choices.js v11.2.4 | © 2027 Josh Johnson | https://github.com/Choices-js/Choices#readme */
 
 (function (global, factory) {
     typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
@@ -349,11 +349,22 @@
 
     var Dropdown = /** @class */ (function () {
         function Dropdown(_a) {
-            var element = _a.element, type = _a.type, classNames = _a.classNames;
+            var element = _a.element, type = _a.type, classNames = _a.classNames, _b = _a.anchor, anchor = _b === void 0 ? null : _b, _c = _a.input, input = _c === void 0 ? null : _c, _d = _a.onAnchorLeave, onAnchorLeave = _d === void 0 ? function () { } : _d;
+            this._anchor = null;
+            this._isFlipped = false;
+            this._visibility = null;
+            this._frame = null;
+            this._layout = '';
             this.element = element;
             this.classNames = classNames;
             this.type = type;
             this.isActive = false;
+            this._input = input;
+            this._onAnchorLeave = onAnchorLeave;
+            if (anchor && typeof element.showPopover === 'function') {
+                element.setAttribute('popover', 'manual');
+                this._anchor = anchor;
+            }
         }
         /**
          * Show dropdown to user by adding active state class
@@ -364,6 +375,12 @@
                 this.element.setAttribute('aria-expanded', 'true');
             }
             this.isActive = true;
+            if (this._anchor && this.element.isConnected) {
+                this.element.showPopover();
+                this.place(false);
+                this._follow();
+                this._watchVisibility();
+            }
             return this;
         };
         /**
@@ -375,7 +392,91 @@
                 this.element.setAttribute('aria-expanded', 'false');
             }
             this.isActive = false;
+            if (this._frame !== null) {
+                this._visibility.disconnect();
+                cancelAnimationFrame(this._frame);
+                this._frame = null;
+                removeClassesFromElement(this._anchor, this.classNames.flippedState);
+                this.element.hidePopover();
+            }
             return this;
+        };
+        Dropdown.prototype.place = function (isFlipped) {
+            var _a;
+            if (isFlipped === void 0) { isFlipped = this._isFlipped; }
+            if (!this._anchor || !this.isActive) {
+                return;
+            }
+            this._isFlipped = isFlipped;
+            var origin = this._getOrigin();
+            var anchor = this._anchor.getBoundingClientRect();
+            var control = new DOMRect(anchor.left - origin.left, anchor.top - origin.top, anchor.width, anchor.height);
+            var viewport = window.visualViewport;
+            var viewportBottom = viewport.offsetTop + viewport.height;
+            var spaceAbove = control.top - viewport.offsetTop;
+            var spaceBelow = viewportBottom - control.bottom;
+            var largestSpace = Math.max(spaceAbove, spaceBelow, 0);
+            this.element.style.left = "".concat(control.left, "px");
+            this.element.style.setProperty('--choices-control-width', "".concat(control.width, "px"));
+            this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace);
+            var isOpening = this._frame === null;
+            if (isOpening) {
+                return;
+            }
+            var dropdownHeight = this.element.getBoundingClientRect().height;
+            var isCutOff = dropdownHeight > largestSpace - 1;
+            var isControlTooTall = control.height > largestSpace;
+            var fitsOnSide = dropdownHeight <= (isFlipped ? spaceAbove : spaceBelow);
+            var inputEdge = Math.min((_a = this._getInputTop(origin.top)) !== null && _a !== void 0 ? _a : control.bottom, viewportBottom - 1);
+            var spaceAboveInput = inputEdge - viewport.offsetTop;
+            if (isCutOff && isControlTooTall && spaceAboveInput > largestSpace) {
+                this._attach(inputEdge, true, spaceAboveInput);
+            }
+            else if (!fitsOnSide) {
+                var isAbove = spaceAbove > spaceBelow;
+                this._attach(isAbove ? control.top : control.bottom, isAbove, largestSpace);
+            }
+        };
+        Dropdown.prototype._follow = function () {
+            var _this = this;
+            var _a = this._anchor.getBoundingClientRect(), left = _a.left, top = _a.top, width = _a.width, height = _a.height;
+            var viewport = window.visualViewport;
+            var layout = [left, top, width, height, viewport.offsetTop, viewport.height].join();
+            if (layout !== this._layout) {
+                this._layout = layout;
+                this.place();
+            }
+            this._frame = requestAnimationFrame(function () { return _this._follow(); });
+        };
+        Dropdown.prototype._watchVisibility = function () {
+            var _this = this;
+            var wasVisible = false;
+            this._visibility = new IntersectionObserver(function (entries) {
+                var isVisible = entries[entries.length - 1].isIntersecting;
+                if (wasVisible && !isVisible) {
+                    _this._onAnchorLeave();
+                }
+                wasVisible = isVisible;
+            });
+            this._visibility.observe(this._anchor);
+        };
+        Dropdown.prototype._getInputTop = function (originTop) {
+            var _a;
+            return ((_a = this._input) === null || _a === void 0 ? void 0 : _a.isConnected) ? this._input.getBoundingClientRect().top - originTop : undefined;
+        };
+        // Safari on iOS measures and positions from different origins while the keyboard is open
+        Dropdown.prototype._getOrigin = function () {
+            Object.assign(this.element.style, { top: '0', left: '0', marginTop: '0', transform: '' });
+            return this.element.getBoundingClientRect();
+        };
+        Dropdown.prototype._attach = function (edge, isAbove, maxHeight) {
+            var style = this.element.style;
+            var updateClasses = isAbove ? addClassesToElement : removeClassesFromElement;
+            updateClasses(this._anchor, this.classNames.flippedState);
+            style.top = "".concat(edge, "px");
+            style.maxHeight = "".concat(maxHeight, "px");
+            style.marginTop = isAbove ? '1px' : '-1px';
+            style.transform = isAbove ? 'translateY(-100%)' : '';
         };
         return Dropdown;
     }());
@@ -1032,6 +1133,7 @@
         searchIgnoreAccents: true,
         searcher: null,
         position: 'auto',
+        dropdownPopover: true,
         resetScrollPosition: true,
         shouldSort: true,
         shouldSortItems: false,
@@ -2010,6 +2112,7 @@
             this._hideRequests.forEach(function (id) { return cancelAnimationFrame(id); });
             this._hideRequests.clear();
             this._removeEventListeners();
+            this.dropdown.hide();
             this.passedElement.reveal();
             this.containerOuter.unwrap(this.passedElement.element);
             this._store._listeners = []; // prevents select/input value being wiped
@@ -2151,6 +2254,7 @@
             this.dropdown.show();
             var rect = this.dropdown.element.getBoundingClientRect();
             this.containerOuter.open(rect.bottom, rect.height);
+            this.dropdown.place(this.containerOuter.isFlipped);
             if (!preventInputFocus) {
                 this.input.focus();
             }
@@ -2638,6 +2742,7 @@
             }
             this._renderNotice(fragment);
             this.choiceList.element.replaceChildren(fragment);
+            this.dropdown.place();
             this._highlightChoice(highlightedEl);
         };
         Choices.prototype._renderItems = function () {
@@ -3687,6 +3792,7 @@
             this._templates = templating;
         };
         Choices.prototype._createElements = function () {
+            var _this = this;
             var templating = this._templates;
             var _a = this, config = _a.config, isSelectOneElement = _a._isSelectOneElement;
             var position = config.position, classNames = config.classNames;
@@ -3719,6 +3825,11 @@
                 element: templating.dropdown(config, elementType),
                 classNames: classNames,
                 type: elementType,
+                anchor: config.dropdownPopover ? this.containerOuter.element : null,
+                input: isSelectOneElement ? null : this.input.element,
+                onAnchorLeave: function () {
+                    _this.hideDropdown();
+                },
             });
         };
         Choices.prototype._createStructure = function () {

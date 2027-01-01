@@ -168,6 +168,7 @@ import "choices.js/public/assets/styles/choices.css";
     searchIgnoreAccents: true,
     searcher: null,
     position: 'auto',
+    dropdownPopover: true,
     resetScrollPosition: true,
     shouldSort: true,
     shouldSortItems: false,
@@ -576,6 +577,14 @@ var choices = new Choices(el, {
 **Input types affected:** `select-one`, `select-multiple`
 
 **Usage:** Whether the dropdown should appear above (`top`) or below (`bottom`) the input. By default, if there is not enough space within the window the dropdown will appear above the input, otherwise below it.
+
+### dropdownPopover
+
+**Type:** `Boolean` **Default:** `true`
+
+**Input types affected:** `text`, `select-one`, `select-multiple`
+
+**Usage:** Whether the dropdown is shown in the top layer of the browser with the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), so that ancestors with `overflow: hidden` or their own stacking context can not clip or cover it. The dropdown stays where it is in the DOM, and closes if its control is scrolled out of sight. Browsers without support for it position the dropdown within the container, as does `false`.
 
 ### resetScrollPosition
 
@@ -1400,6 +1409,8 @@ Since version `11.2`, you are able to customize the behavior and CSS of Choices.
 | `--choices-base-border`           | `1px solid var( --choices-keyline-color)` | Bottom-border of the choices inner element                                  |
 | `--choices-multiple-item-margin`  | `3.75px`                                  | Margin of the dropdown items (multiple mode)                                |
 | `--choices-multiple-item-padding` | `4px 10px`                                | Padding of the dropdown items (multiple mode)                               |
+| `--choices-dropdown-width`        | Width of the control                      | Width of the choices dropdown                                               |
+| `--choices-dropdown-gap`          | `-1px`                                    | Space between the control and the choices dropdown                          |
 | `--choices-dropdown-item-padding` | `10px`                                    | Padding of the choices dropdown items                                       |
 | `--choices-list-single-padding`   | `4px 16px 4px 4px`                        | Padding of the listbox description                                          |
 | `--choices-input-margin-bottom`   | `5px`                                     | Margin-bottom of the choices input (text inputs)                            |
