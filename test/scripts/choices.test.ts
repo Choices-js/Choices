@@ -2406,33 +2406,138 @@ describe('choices', () => {
         expect(instance._searchChoices('nothing here')).to.equal(0);
       });
 
-      it('keeps the active search filter when refresh() reloads the options', () => {
-        document.body.innerHTML = `
-        <select id="refresh-search" multiple>
-          <option value="1">One</option>
-          <option value="2">Two</option>
-          <option value="3">Three</option>
-        </select>
-        `;
-        const refreshChoices = new Choices('#refresh-search', {
-          allowHTML: false,
-          searchEnabled: true,
-          shouldSort: false,
-        });
+      describe('refresh() search events', () => {
+        let refreshChoices: Choices;
+        let searchEvents: { value: string; resultCount: number }[];
+
         const listed = (): (string | undefined)[] =>
           Array.from(refreshChoices.choiceList.element.querySelectorAll<HTMLElement>('[data-choice]')).map(
             (el) => el.dataset.value,
           );
+        const search = (value: string): void => {
+          refreshChoices.input.value = value;
+          refreshChoices.input.focus();
+          refreshChoices._onKeyUp();
+          refreshChoices._onInput();
+        };
 
-        refreshChoices.input.value = 'Two';
-        expect(refreshChoices._searchChoices('Two')).to.equal(1);
-        expect(listed()).to.deep.equal(['2']);
+        beforeEach(() => {
+          document.body.innerHTML = `
+          <select id="refresh-search" multiple>
+            <option value="1">One</option>
+            <option value="2">Two</option>
+            <option value="3">Three</option>
+          </select>
+          `;
+          refreshChoices = new Choices('#refresh-search', {
+            allowHTML: false,
+            searchEnabled: true,
+            shouldSort: false,
+          });
+          searchEvents = [];
+          refreshChoices.passedElement.element.addEventListener('search', (event: CustomEvent) => {
+            const { value, resultCount } = event.detail;
+            searchEvents.push({ value, resultCount });
+          });
+        });
 
-        refreshChoices.refresh();
+        afterEach(() => {
+          refreshChoices.destroy();
+        });
 
-        expect(refreshChoices._isSearching).to.equal(true);
-        expect(listed()).to.deep.equal(['2']);
-        refreshChoices.destroy();
+        it('keeps the active search filter without reporting that the search ended', () => {
+          search('Two');
+          expect(listed()).to.deep.equal(['2']);
+          expect(searchEvents).to.deep.equal([{ value: 'Two', resultCount: 1 }]);
+
+          refreshChoices.refresh();
+
+          expect(refreshChoices._isSearching).to.equal(true);
+          expect(refreshChoices.input.value).to.equal('Two');
+          expect(listed()).to.deep.equal(['2']);
+          expect(searchEvents).to.deep.equal([{ value: 'Two', resultCount: 1 }]);
+
+          refreshChoices.clearInput();
+
+          expect(refreshChoices._isSearching).to.equal(false);
+          expect(listed()).to.deep.equal(['1', '2', '3']);
+          expect(searchEvents).to.deep.equal([
+            { value: 'Two', resultCount: 1 },
+            { value: '', resultCount: 0 },
+          ]);
+        });
+
+        it.each(['', ' \t '])('reports that the search really ended when the input is %j', (value) => {
+          search('Two');
+          expect(refreshChoices._isSearching).to.equal(true);
+
+          refreshChoices.input.value = value;
+          refreshChoices.refresh();
+
+          expect(refreshChoices._isSearching).to.equal(false);
+          expect(listed()).to.deep.equal(['1', '2', '3']);
+          expect(searchEvents).to.deep.equal([
+            { value: 'Two', resultCount: 1 },
+            { value: '', resultCount: 0 },
+          ]);
+        });
+
+        it('still reports that a search ended when clearStore() is called', () => {
+          search('Two');
+          refreshChoices.refresh();
+          refreshChoices.clearStore();
+
+          expect(refreshChoices._isSearching).to.equal(false);
+          expect(listed()).to.deep.equal([]);
+          expect(searchEvents).to.deep.equal([
+            { value: 'Two', resultCount: 1 },
+            { value: '', resultCount: 0 },
+          ]);
+        });
+
+        it('keeps selection and addItem events governed by withEvents during a search', () => {
+          refreshChoices.setChoiceByValue('1');
+          const added: string[] = [];
+          refreshChoices.passedElement.element.addEventListener('addItem', (event: CustomEvent) => {
+            added.push(event.detail.value);
+          });
+          search('Two');
+
+          refreshChoices.refresh();
+
+          expect(added).to.deep.equal([]);
+          expect(refreshChoices.getValue(true)).to.deep.equal(['1']);
+          expect(listed()).to.deep.equal(['2']);
+
+          refreshChoices.refresh(true);
+
+          expect(added).to.deep.equal(['1']);
+          expect(refreshChoices.getValue(true)).to.deep.equal(['1']);
+          expect(listed()).to.deep.equal(['2']);
+          expect(searchEvents).to.deep.equal([{ value: 'Two', resultCount: 1 }]);
+        });
+
+        it('keeps an active search and its no-results notice without an empty search event', () => {
+          search('ZZZZ');
+          expect(listed()).to.deep.equal([]);
+          expect(refreshChoices.choiceList.element.querySelectorAll('.has-no-results').length).to.equal(1);
+
+          refreshChoices.refresh();
+
+          expect(refreshChoices._isSearching).to.equal(true);
+          expect(listed()).to.deep.equal([]);
+          expect(refreshChoices.choiceList.element.querySelectorAll('.has-no-results').length).to.equal(1);
+          expect(searchEvents).to.deep.equal([{ value: 'ZZZZ', resultCount: 0 }]);
+
+          refreshChoices.clearInput();
+
+          expect(refreshChoices._isSearching).to.equal(false);
+          expect(listed()).to.deep.equal(['1', '2', '3']);
+          expect(searchEvents).to.deep.equal([
+            { value: 'ZZZZ', resultCount: 0 },
+            { value: '', resultCount: 0 },
+          ]);
+        });
       });
 
       describe('fuse', () => {
