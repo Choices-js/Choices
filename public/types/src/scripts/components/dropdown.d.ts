@@ -8,13 +8,17 @@ export default class Dropdown {
     _anchor: HTMLElement | null;
     _input: HTMLElement | null;
     _isFlipped: boolean;
-    _listeners: AbortController | null;
-    constructor({ element, type, classNames, anchor, input, }: {
+    _onAnchorLeave: () => void;
+    _visibility: IntersectionObserver | null;
+    _frame: number | null;
+    _layout: string;
+    constructor({ element, type, classNames, anchor, input, onAnchorLeave, }: {
         element: HTMLElement;
         type: PassedElementType;
         classNames: ClassNames;
         anchor?: HTMLElement | null;
         input?: HTMLElement | null;
+        onAnchorLeave?: () => void;
     });
     /**
      * Show dropdown to user by adding active state class
@@ -25,6 +29,9 @@ export default class Dropdown {
      */
     hide(): this;
     place(isFlipped?: boolean): void;
-    _getInputTop(): number | undefined;
+    _follow(): void;
+    _watchVisibility(): void;
+    _getInputTop(originTop: number): number | undefined;
+    _getOrigin(): DOMRect;
     _attach(edge: number, isAbove: boolean, maxHeight: number): void;
 }
