@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Remove button in right-to-left layouts</title>
+    <link rel="stylesheet" href="../../assets/styles/choices.min.css" />
+    <script src="../../assets/scripts/choices.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      body { font: 16px/1.5 Arial, sans-serif; }
+    </style>
+    <script>
+      // Use ?dir=rtl to set the direction on the document itself.
+      document.documentElement.dir = new URLSearchParams(location.search).get('dir') || 'ltr';
+    </script>
+  </head>
+  <body>
+    <div data-test-hook="document">
+      <select multiple aria-label="Document direction"><option value="a" selected>Alpha</option></select>
+    </div>
+    <div data-test-hook="element-rtl">
+      <select multiple dir="rtl" aria-label="RTL element"><option value="a" selected>Alpha</option></select>
+    </div>
+    <div dir="rtl" data-test-hook="wrapper-rtl">
+      <select multiple aria-label="RTL wrapper"><option value="a" selected>Alpha</option></select>
+    </div>
+    <div dir="rtl" data-test-hook="text-rtl">
+      <input type="text" aria-label="RTL text" value="Alpha" />
+    </div>
+    <div dir="rtl" data-test-hook="ltr-in-rtl">
+      <select multiple dir="ltr" aria-label="LTR in RTL wrapper"><option value="a" selected>Alpha</option></select>
+    </div>
+    <script>
+      document.querySelectorAll('select, input').forEach((element) => {
+        new Choices(element, { removeItemButton: true, allowHTML: false });
+      });
+    </script>
+  </body>
+</html>
