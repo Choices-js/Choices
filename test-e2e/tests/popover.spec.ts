@@ -266,7 +266,7 @@ test.describe('Choices - popover dropdown', () => {
 
   test('can have a custom width', async ({ page }) => {
     await page.goto(testUrl);
-    await page.addStyleTag({ content: '.choices .choices__list--dropdown { width: 500px; }' });
+    await page.addStyleTag({ content: '.choices { --choices-dropdown-width: 500px; }' });
     const { control, dropdown } = parts(page, 'multiple');
     await control.click();
     await expect(dropdown).toHaveCSS('width', '500px');
