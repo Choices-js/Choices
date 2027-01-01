@@ -205,7 +205,7 @@
   display: none;
   z-index: var(--choices-z-index, 1);
   position: absolute;
-  width: var(--choices-control-width, var(--choices-width, 100%));
+  width: var(--choices-dropdown-width, var(--choices-control-width, var(--choices-width, 100%)));
   background-color: var(--choices-bg-color-dropdown, #fff);
   border: var(--choices-base-border, 1px solid) var(--choices-keyline-color, #ddd);
   top: 100%;
