@@ -396,6 +396,7 @@ class Choices {
       this._addEventListeners();
       this.input.enable();
       this.containerOuter.enable();
+      this._setItemsAriaDisabled();
     }
 
     return this;
@@ -410,6 +411,7 @@ class Choices {
       this._removeEventListeners();
       this.input.disable();
       this.containerOuter.disable();
+      this._setItemsAriaDisabled();
     }
 
     return this;
@@ -2149,6 +2151,22 @@ class Choices {
     } else {
       this._focusableElement.removeAttribute('aria-invalid');
     }
+  }
+
+  /**
+   * The item template sets this once, but the items stay when the whole control is enabled or disabled
+   */
+  _setItemsAriaDisabled(): void {
+    const { isDisabled } = this.containerOuter;
+    const disabledIds = this._store.items.filter((item) => item.disabled).map((item) => item.id);
+
+    this.itemList.element.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => {
+      if (isDisabled || disabledIds.indexOf(parseDataSetId(el) as number) !== -1) {
+        el.setAttribute('aria-disabled', 'true');
+      } else {
+        el.removeAttribute('aria-disabled');
+      }
+    });
   }
 
   /**
