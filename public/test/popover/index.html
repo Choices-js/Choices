@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Choices - popover dropdown</title>
+    <link rel="stylesheet" href="/assets/styles/choices.css" />
+    <script src="/assets/scripts/choices.js"></script>
+    <style>
+      body { margin: 0; padding: 20px; color: rgb(10, 20, 30); }
+      [data-test-hook] { width: 300px; margin-bottom: 20px; }
+      .clip { height: 60px; overflow: hidden; transform: translateX(10px); }
+      .cover { position: relative; z-index: 10; height: 40px; background: silver; }
+      .scroller { height: 150px; overflow: auto; }
+      .spacer { height: 40px; }
+      .tall { height: 600px; }
+      body > .tall { height: 1500px; }
+      .choices__list--dropdown:not([popover]) { box-sizing: border-box; }
+      [data-test-hook^='oversized'] { margin-bottom: -20px; }
+      [data-test-hook^='oversized'] .choices__inner { box-sizing: border-box; padding-top: 1960px; }
+      dialog[data-test-hook] { margin: auto; width: 340px; height: 120px; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <div class="clip" data-test-hook="clipped"><select></select></div>
+    <div class="cover"></div>
+    <div class="scroller" data-test-hook="scroller">
+      <div class="spacer"></div>
+      <select></select>
+      <div class="tall"></div>
+    </div>
+    <div data-test-hook="multiple"><select multiple></select></div>
+    <div data-test-hook="disabled"><select data-popover="false"></select></div>
+    <div class="scroller" data-test-hook="shadow"></div>
+    <dialog data-test-hook="dialog"><select></select></dialog>
+    <div class="tall"></div>
+    <div data-test-hook="bottom"><select></select></div>
+    <div data-test-hook="oversized" hidden><select multiple></select></div>
+    <div data-test-hook="oversized-no-search" hidden><select multiple data-search="false"></select></div>
+    <script>
+      window.instances = {};
+      function create(select, name) {
+        for (let i = 1; i <= 12; i += 1) {
+          select.add(new Option('Choice ' + i, 'choice-' + i));
+        }
+        window.instances[name] = new Choices(select, {
+          allowHTML: false,
+          shouldSort: false,
+          removeItemButton: true,
+          searchEnabled: select.dataset.search !== 'false',
+          dropdownPopover: select.dataset.popover !== 'false',
+          shadowRoot: select.getRootNode() === document ? null : select.getRootNode(),
+        });
+      }
+
+      const root = document.querySelector('[data-test-hook="shadow"]').attachShadow({ mode: 'open' });
+      root.innerHTML =
+        '<link rel="stylesheet" href="/assets/styles/choices.css" />' +
+        '<div id="scroll" style="height: 150px; overflow: auto"><select></select><div style="height: 600px"></div></div>';
+      create(root.querySelector('select'), 'shadow');
+      document.querySelectorAll('select').forEach((select) => {
+        create(select, select.closest('[data-test-hook]').dataset.testHook);
+      });
+    </script>
+  </body>
+</html>
