@@ -21,6 +21,61 @@ import Store from '../../src/scripts/store/store';
 import { GroupFull } from '../../src/scripts/interfaces/group-full';
 import { mapInputToChoice } from '../../src/scripts/lib/choice-input';
 
+describe('select-one non-choice placeholder', () => {
+  let form: HTMLFormElement;
+  let select: HTMLSelectElement;
+  let instance: Choices | undefined;
+
+  afterEach(() => {
+    instance?.destroy();
+    instance = undefined;
+    form?.remove();
+  });
+
+  it('does not submit the browser-default first option', () => {
+    form = document.createElement('form');
+    select = document.createElement('select');
+    select.name = 'choice';
+    select.append(new Option('A', 'a'), new Option('B', 'b'));
+    form.appendChild(select);
+    document.body.appendChild(form);
+    instance = new Choices(select, { placeholder: true, placeholderValue: 'Pick', removeItemButton: true });
+
+    expect(select.selectedIndex).toBe(-1);
+    expect(select.value).toBe('');
+    expect(instance.getValue(true)).toBe(undefined);
+    expect(new FormData(form).get('choice')).toBe(null);
+  });
+
+  it('keeps an option with an explicit selected attribute', () => {
+    form = document.createElement('form');
+    select = document.createElement('select');
+    select.name = 'choice';
+    select.append(new Option('A', 'a'), new Option('B', 'b'));
+    select.options[1].setAttribute('selected', '');
+    form.appendChild(select);
+    document.body.appendChild(form);
+    instance = new Choices(select, { placeholder: true, placeholderValue: 'Pick' });
+
+    expect(select.value).toBe('b');
+    expect(instance.getValue(true)).toBe('b');
+  });
+
+  it('keeps a programmatic selectedIndex on the second option', () => {
+    form = document.createElement('form');
+    select = document.createElement('select');
+    select.name = 'choice';
+    select.append(new Option('A', 'a'), new Option('B', 'b'));
+    select.selectedIndex = 1;
+    form.appendChild(select);
+    document.body.appendChild(form);
+    instance = new Choices(select, { placeholder: true, placeholderValue: 'Pick' });
+
+    expect(select.selectedIndex).toBe(1);
+    expect(select.value).toBe('b');
+  });
+});
+
 describe('choices', () => {
   let instance: Choices;
   let output: any;

@@ -2444,6 +2444,23 @@ class Choices {
       );
     });
 
+    if (this._isSelectOneElement && this._hasNonChoicePlaceholder && !this._store.items.length) {
+      const selectEl = this.passedElement.element as HTMLSelectElement;
+      if (selectEl.selectedIndex !== -1 && selectEl.value !== '' && !selectEl.querySelector('option[selected]')) {
+        let firstEnabledIndex = -1;
+        for (let i = 0; i < selectEl.options.length; i += 1) {
+          if (!selectEl.options[i].matches(':disabled')) {
+            firstEnabledIndex = i;
+            break;
+          }
+        }
+
+        if (firstEnabledIndex === selectEl.selectedIndex) {
+          selectEl.selectedIndex = -1;
+        }
+      }
+    }
+
     if (!this._store.choices.length || (this._isSelectOneElement && this._hasNonChoicePlaceholder)) {
       this._render();
     }
