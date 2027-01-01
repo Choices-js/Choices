@@ -280,6 +280,11 @@ $choices-placeholder-opacity: 0.5 !default;
   }
 }
 
+// without specificity, so that any other max-width wins
+:where(.#{$choices-selector}__list--dropdown[popover]) {
+  max-width: 100%;
+}
+
 %choices-dropdown {
   display: none;
   z-index: var(--choices-z-index, #{$choices-z-index});
@@ -288,7 +293,7 @@ $choices-placeholder-opacity: 0.5 !default;
   background-color: var(--choices-bg-color-dropdown, #{$choices-bg-color-dropdown});
   border: var(--choices-base-border, #{$choices-base-border}) var(--choices-keyline-color, #{$choices-keyline-color});
   top: 100%;
-  margin-top: -1px;
+  margin-top: var(--choices-dropdown-gap, -1px);
   border-bottom-left-radius: var(--choices-border-radius, #{$choices-border-radius});
   border-bottom-right-radius: var(--choices-border-radius, #{$choices-border-radius});
   overflow: hidden;
@@ -319,7 +324,7 @@ $choices-placeholder-opacity: 0.5 !default;
     top: auto;
     bottom: 100%;
     margin-top: 0;
-    margin-bottom: -1px;
+    margin-bottom: var(--choices-dropdown-gap, -1px);
     border-radius: 0.25rem 0.25rem 0 0;
   }
   .#{$choices-selector}__list {

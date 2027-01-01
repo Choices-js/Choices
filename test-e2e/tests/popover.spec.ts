@@ -264,6 +264,91 @@ test.describe('Choices - popover dropdown', () => {
     await expectAttached(control, dropdown, 'below');
   });
 
+  for (const dir of ['ltr', 'rtl']) {
+    test(`starts at the same side as the control if it is wider, and stays within the page (${dir})`, async ({
+      page,
+    }) => {
+      await page.goto(testUrl);
+      await page.addStyleTag({ content: '.choices { --choices-dropdown-width: 500px; }' });
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      const { control, dropdown, choices } = parts(page, 'multiple');
+      const start = dir === 'rtl' ? 'right' : 'left';
+      const side = (locator: Locator, name: 'left' | 'right'): Promise<number> =>
+        locator.evaluate((element, key) => element.getBoundingClientRect()[key], name);
+      await control.click();
+      expect(await side(dropdown, start)).toBeCloseTo(await side(control, start), 0);
+
+      // on the other side of the page there is no space for it
+      await page.getByTestId('multiple').evaluate((element) => {
+        element.style.marginInlineStart = `${document.body.clientWidth - 340}px`;
+      });
+      const edge = dir === 'rtl' ? 0 : await page.evaluate(() => document.documentElement.clientWidth);
+      const end = dir === 'rtl' ? 'left' : 'right';
+      await expect.poll(async () => Math.abs((await side(dropdown, end)) - edge)).toBeLessThan(1);
+      await choices.nth(3).click();
+      await expect(control.locator('.choices__list--multiple .choices__item')).toContainText('Choice 4');
+    });
+  }
+
+  test('is not wider than the page', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.addStyleTag({ content: '.choices { --choices-dropdown-width: 5000px; }' });
+    const { control, dropdown } = parts(page, 'multiple');
+    await control.click();
+    const { left, width } = await edges(dropdown);
+    expect(left).toBeCloseTo(0, 0);
+    expect(width).toBeCloseTo(await page.evaluate(() => document.documentElement.clientWidth), 0);
+  });
+
+  test('can have a maximum width of its own', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.addStyleTag({
+      content: '.choices { --choices-dropdown-width: 5000px; } .choices__list--dropdown { max-width: 400px; }',
+    });
+    const { control, dropdown } = parts(page, 'multiple');
+    await control.click();
+    await expect(dropdown).toHaveCSS('width', '400px');
+    expect((await edges(dropdown)).left).toBeCloseTo((await edges(control)).left, 0);
+  });
+
+  test('can have a gap to the control', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.addStyleTag({ content: '.choices { font-size: 16px; --choices-dropdown-gap: 0.5em; }' });
+    const gap = async ({ control, dropdown }: ReturnType<typeof parts>, side: 'above' | 'below'): Promise<number> => {
+      const controlEdges = await edges(control);
+      const dropdownEdges = await edges(dropdown);
+
+      return side === 'below' ? dropdownEdges.top - controlEdges.bottom : controlEdges.top - dropdownEdges.bottom;
+    };
+    const multiple = parts(page, 'multiple');
+    await multiple.control.click();
+    await expect.poll(() => gap(multiple, 'below')).toBeCloseTo(8, 0);
+    await page.keyboard.press('Escape');
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const bottom = parts(page, 'bottom');
+    await bottom.control.click();
+    await expect.poll(() => gap(bottom, 'above')).toBeCloseTo(8, 0);
+    await page.keyboard.press('Escape');
+
+    // and keeps it if there is not enough space
+    await page.setViewportSize({ width: 500, height: 260 });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await bottom.control.click();
+    await expect.poll(() => gap(bottom, 'above')).toBeCloseTo(8, 0);
+    expect((await edges(bottom.dropdown)).top).toBeGreaterThan(-1);
+  });
+
+  test('can have a gap to the control without the popover', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.addStyleTag({ content: '.choices { --choices-dropdown-gap: 8px; }' });
+    const { control, dropdown } = parts(page, 'disabled');
+    await control.click();
+    expect((await edges(dropdown)).top - (await edges(control)).bottom).toBeCloseTo(8, 0);
+  });
+
   test('can have a custom width', async ({ page }) => {
     await page.goto(testUrl);
     await page.addStyleTag({ content: '.choices { --choices-dropdown-width: 500px; }' });

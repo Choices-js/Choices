@@ -105,13 +105,15 @@ export default class Dropdown {
     const control = new DOMRect(anchor.left - origin.left, anchor.top - origin.top, anchor.width, anchor.height);
     const viewport = window.visualViewport!;
     const viewportBottom = viewport.offsetTop + viewport.height;
-    const spaceAbove = control.top - viewport.offsetTop;
-    const spaceBelow = viewportBottom - control.bottom;
+    const gap = this._getGap();
+    const usedByGap = Math.max(gap, 0);
+    const spaceAbove = control.top - viewport.offsetTop - usedByGap;
+    const spaceBelow = viewportBottom - control.bottom - usedByGap;
     const largestSpace = Math.max(spaceAbove, spaceBelow, 0);
 
-    this.element.style.left = `${control.left}px`;
     this.element.style.setProperty('--choices-control-width', `${control.width}px`);
-    this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace);
+    this.element.style.left = `${this._getLeft(control)}px`;
+    this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace, gap);
 
     const isOpening = this._frame === null;
     if (isOpening) {
@@ -123,13 +125,13 @@ export default class Dropdown {
     const isControlTooTall = control.height > largestSpace;
     const fitsOnSide = dropdownHeight <= (isFlipped ? spaceAbove : spaceBelow);
     const inputEdge = Math.min(this._getInputTop(origin.top) ?? control.bottom, viewportBottom - 1);
-    const spaceAboveInput = inputEdge - viewport.offsetTop;
+    const spaceAboveInput = inputEdge - viewport.offsetTop - usedByGap;
 
     if (isCutOff && isControlTooTall && spaceAboveInput > largestSpace) {
-      this._attach(inputEdge, true, spaceAboveInput);
+      this._attach(inputEdge, true, spaceAboveInput, gap);
     } else if (!fitsOnSide) {
       const isAbove = spaceAbove > spaceBelow;
-      this._attach(isAbove ? control.top : control.bottom, isAbove, largestSpace);
+      this._attach(isAbove ? control.top : control.bottom, isAbove, largestSpace, gap);
     }
   }
 
@@ -167,14 +169,32 @@ export default class Dropdown {
     return this.element.getBoundingClientRect();
   }
 
-  _attach(edge: number, isAbove: boolean, maxHeight: number): void {
+  // Resolves any unit to pixels
+  _getGap(): number {
+    this.element.style.marginTop = 'var(--choices-dropdown-gap, -1px)';
+
+    return parseFloat(getComputedStyle(this.element).marginTop) || 0;
+  }
+
+  // A dropdown wider than its control starts at the same side, unless it would leave the page further than the control
+  _getLeft(control: DOMRect): number {
+    const { width } = this.element.getBoundingClientRect();
+    const isRtl = getComputedStyle(this._anchor!).direction === 'rtl';
+    const start = isRtl ? control.right - width : control.left;
+    const min = Math.min(control.left, 0);
+    const max = Math.max(control.right, document.documentElement.clientWidth) - width;
+
+    return Math.max(min, Math.min(start, max));
+  }
+
+  _attach(edge: number, isAbove: boolean, maxHeight: number, gap: number): void {
     const { style } = this.element;
     const updateClasses = isAbove ? addClassesToElement : removeClassesFromElement;
     updateClasses(this._anchor!, this.classNames.flippedState);
 
     style.top = `${edge}px`;
     style.maxHeight = `${maxHeight}px`;
-    style.marginTop = isAbove ? '1px' : '-1px';
+    style.marginTop = `${isAbove ? -gap : gap}px`;
     style.transform = isAbove ? 'translateY(-100%)' : '';
   }
 }

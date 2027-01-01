@@ -1410,6 +1410,7 @@ Since version `11.2`, you are able to customize the behavior and CSS of Choices.
 | `--choices-multiple-item-margin`  | `3.75px`                                  | Margin of the dropdown items (multiple mode)                                |
 | `--choices-multiple-item-padding` | `4px 10px`                                | Padding of the dropdown items (multiple mode)                               |
 | `--choices-dropdown-width`        | Width of the control                      | Width of the choices dropdown                                               |
+| `--choices-dropdown-gap`          | `-1px`                                    | Space between the control and the choices dropdown                          |
 | `--choices-dropdown-item-padding` | `10px`                                    | Padding of the choices dropdown items                                       |
 | `--choices-list-single-padding`   | `4px 16px 4px 4px`                        | Padding of the listbox description                                          |
 | `--choices-input-margin-bottom`   | `5px`                                     | Margin-bottom of the choices input (text inputs)                            |
