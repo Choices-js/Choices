@@ -3,7 +3,6 @@ import { State } from '../interfaces/state';
 import { ChoiceActions } from '../actions/choices';
 import { ActionType, Options, PassedElementTypes } from '../interfaces';
 import { StateUpdate } from '../interfaces/store';
-import { isHtmlSelectElement } from '../lib/html-guard-statements';
 import { ChoiceFull } from '../interfaces/choice-full';
 import { updateClassList } from '../lib/utils';
 
@@ -42,8 +41,9 @@ export default function items(s: StateType, action: ActionTypes, context?: Optio
         el.selected = false;
         el.removeAttribute('selected');
         // For a select-one, if all options are deselected, the first item is selected. To set a black value, select.value needs to be set
-        const select = el.parentElement;
-        if (select && isHtmlSelectElement(select) && select.type === PassedElementTypes.SelectOne) {
+        // The option can be inside an optgroup
+        const select = el.closest('select');
+        if (select && select.type === PassedElementTypes.SelectOne) {
           select.value = '';
         }
       }

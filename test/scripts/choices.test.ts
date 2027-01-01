@@ -1916,6 +1916,32 @@ describe('choices', () => {
     });
 
     describe('removeActiveItems', () => {
+      it('leaves no option selected when the options of a select-one are grouped', () => {
+        document.body.innerHTML = `
+          <form>
+            <select name="choice">
+              <optgroup label="Group 1">
+                <option value="a">A</option>
+                <option value="b" selected>B</option>
+              </optgroup>
+              <optgroup label="Group 2">
+                <option value="c">C</option>
+              </optgroup>
+            </select>
+          </form>
+        `;
+        const form = document.querySelector('form') as HTMLFormElement;
+        const select = document.querySelector('select') as HTMLSelectElement;
+        const choices = new Choices(select);
+        expect(new FormData(form).getAll('choice')).to.deep.equal(['b']);
+
+        choices.removeActiveItems();
+
+        expect(choices.getValue(true)).to.equal(undefined);
+        expect(select.selectedIndex).to.equal(-1);
+        expect(new FormData(form).getAll('choice')).to.deep.equal([]);
+      });
+
       let removeItemStub: Mock;
       const items = [
         {
