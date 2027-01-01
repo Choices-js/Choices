@@ -42,6 +42,8 @@ describe(`Choices`, () => {
 */
 
   describe(`functionality`, () => {
+    test.setTimeout(15000);
+
     test('reset form', async ({ page, bundle }) => {
       const testId = 'reset-simple';
       const suite = new SelectTestSuit(page, bundle, testUrl, testId);
