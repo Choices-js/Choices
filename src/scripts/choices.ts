@@ -132,6 +132,8 @@ class Choices {
 
   _highlightPosition: number;
 
+  _disabledBeforeLoading: boolean = false;
+
   _wasTap: boolean;
 
   _pointerPosition?: { x: number; y: number };
@@ -373,6 +375,10 @@ class Choices {
 
     this._hideRequests.forEach((id) => cancelAnimationFrame(id));
     this._hideRequests.clear();
+
+    if (this.containerOuter.isLoading) {
+      this._handleLoadingState(false);
+    }
 
     this._removeEventListeners();
     this.passedElement.reveal();
@@ -747,9 +753,12 @@ class Choices {
         return new Promise((resolve) => requestAnimationFrame(resolve))
           .then(() => this._handleLoadingState(true))
           .then(() => fetcher)
-          .then((data: InputChoice[]) =>
-            this.setChoices(data, value, label, replaceChoices, clearSearchFlag, replaceItems),
-          )
+          .then((data: InputChoice[]) => {
+            // destroy() may have been called while waiting for the choices
+            if (this.initialisedOK) {
+              this.setChoices(data, value, label, replaceChoices, clearSearchFlag, replaceItems);
+            }
+          })
           .catch((err) => {
             if (!this.config.silent) {
               console.error(err);
@@ -1420,8 +1429,15 @@ class Choices {
   }
 
   _handleLoadingState(setLoading = true): void {
+    if (!this.initialisedOK) {
+      return;
+    }
+
     const el = this.itemList.element;
     if (setLoading) {
+      if (!this.containerOuter.isLoading) {
+        this._disabledBeforeLoading = this.containerOuter.isDisabled;
+      }
       this.disable();
       this.containerOuter.addLoadingState();
       if (this._isSelectOneElement) {
@@ -1430,7 +1446,9 @@ class Choices {
         this.input.placeholder = this.config.loadingText;
       }
     } else {
-      this.enable();
+      if (!this._disabledBeforeLoading) {
+        this.enable();
+      }
       this.containerOuter.removeLoadingState();
 
       if (this._isSelectOneElement) {
