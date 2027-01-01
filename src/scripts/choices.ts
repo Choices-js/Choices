@@ -2111,9 +2111,29 @@ class Choices {
     this._store.withTxn(() => {
       this.clearInput();
       this.hideDropdown();
+      if (this._isTextElement) {
+        this._restoreTextItems();
+
+        return;
+      }
       this.refresh(false, false, true);
       if (this._initialItems.length) {
         this.setChoiceByValue(this._initialItems);
+      }
+    });
+  }
+
+  /**
+   * The form resets a text input to its `value` attribute, which follows the items. So the items have to be restored too.
+   */
+  _restoreTextItems(): void {
+    this.unhighlightAll();
+    this.clearChoices(false, true);
+    (this._presetChoices as ChoiceFull[]).forEach((item) => {
+      // a duplicate which is not allowed never got an id
+      if (item.id) {
+        this._store.dispatch(addChoice(item));
+        this._addItem(item);
       }
     });
   }
