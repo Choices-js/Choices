@@ -23,7 +23,17 @@ export default class List {
   }
 
   scrollToTop(): void {
-    this.element.scrollTop = 0;
+    this.scrollTo(0);
+  }
+
+  scrollTo(position: number): void {
+    const list = this.element;
+    list.scrollTop = position;
+    // jsdom reports scrollTop as 0 for an element with no layout. Remember the requested position.
+    if (list.scrollTop !== position) {
+      Object.defineProperty(list, 'scrollTop', { configurable: true, writable: true, value: position });
+    }
+    this.scrollPos = list.scrollTop;
   }
 
   scrollToChildElement(element: HTMLElement, direction: 1 | -1): void {

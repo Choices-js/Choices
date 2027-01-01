@@ -514,7 +514,7 @@ class Choices {
     return this;
   }
 
-  showDropdown(preventInputFocus?: boolean): this {
+  showDropdown(preventInputFocus?: boolean, openedByDirectionKey?: boolean): this {
     if (preventInputFocus === undefined) {
       // eslint-disable-next-line no-param-reassign
       preventInputFocus = !this._canSearch;
@@ -546,15 +546,26 @@ class Choices {
     requestAnimationFrame(() => {
       this.passedElement.triggerEvent(EventType.showDropdown);
 
-      const activeElement =
-        this.choiceList.element.querySelector<HTMLElement>(
-          getClassNamesSelector(this.config.classNames.highlightedState),
-        ) ||
-        this.choiceList.element.querySelector<HTMLElement>(getClassNamesSelector(this.config.classNames.selectedState));
+      // A direction key highlights its target before this frame. Keep that option visible.
+      // A click or programmatic open with resetScrollPosition stays at the top, as in v10.
+      const highlighted = this.choiceList.element.querySelectorAll<HTMLElement>(
+        getClassNamesSelector(this.config.classNames.highlightedState),
+      );
+      const selected = this.choiceList.element.querySelector<HTMLElement>(
+        getClassNamesSelector(this.config.classNames.selectedState),
+      );
+      const directionTarget = highlighted[highlighted.length - 1] || null;
+      const activeElement = openedByDirectionKey
+        ? directionTarget || selected
+        : this.config.resetScrollPosition
+          ? null
+          : selected;
 
       if (activeElement !== null && !isScrolledIntoView(activeElement, this.choiceList.element)) {
         // scrollIntoView can cause entire page scrolling, scrollToChildElement causes undesired animation
-        this.choiceList.element.scrollTop = activeElement.offsetTop;
+        this.choiceList.scrollTo(activeElement.offsetTop);
+      } else if (this.config.resetScrollPosition && !openedByDirectionKey) {
+        this.choiceList.scrollToTop();
       }
     });
 
@@ -1071,7 +1082,8 @@ class Choices {
     };
 
     if (activeChoices.length) {
-      if (config.resetScrollPosition) {
+      if (config.resetScrollPosition && !(this._isSelectOneElement && !isSearching)) {
+        // A single select resets in showDropdown, after it has scrolled a highlighted option into view.
         requestAnimationFrame(() => this.choiceList.scrollToTop());
       }
 
@@ -1890,7 +1902,7 @@ class Choices {
 
     // If up or down key is pressed, traverse through options
     if (hasActiveDropdown || this._isSelectOneElement) {
-      this.showDropdown();
+      this.showDropdown(undefined, !hasActiveDropdown);
       this._canSearch = false;
 
       const directionInt = key === 'ArrowDown' || key === 'PageDown' ? 1 : -1;
