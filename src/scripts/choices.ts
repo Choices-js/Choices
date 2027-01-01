@@ -239,11 +239,12 @@ class Choices {
       }
     }
 
-    if (userConfig.addItemFilter && typeof userConfig.addItemFilter !== 'function') {
-      const re =
-        userConfig.addItemFilter instanceof RegExp ? userConfig.addItemFilter : new RegExp(userConfig.addItemFilter);
+    const { addItemFilter } = config;
+    if (addItemFilter && typeof addItemFilter !== 'function') {
+      const re = new RegExp(addItemFilter);
 
-      config.addItemFilter = re.test.bind(re);
+      // unlike test(), search() does not continue from the previous match if the expression has the g flag
+      config.addItemFilter = (value: string): boolean => value.search(re) !== -1;
     }
 
     if (this._isTextElement) {
