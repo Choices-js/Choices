@@ -584,7 +584,7 @@ var choices = new Choices(el, {
 
 **Input types affected:** `text`, `select-one`, `select-multiple`
 
-**Usage:** Whether the dropdown is shown in the top layer of the browser with the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), so that ancestors with `overflow: hidden` or their own stacking context can not clip or cover it. The dropdown stays where it is in the DOM. Browsers without support for it position the dropdown within the container, as does `false`.
+**Usage:** Whether the dropdown is shown in the top layer of the browser with the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API), so that ancestors with `overflow: hidden` or their own stacking context can not clip or cover it. The dropdown stays where it is in the DOM. Browsers without support for it position the dropdown within the container, as does `false`. The dropdown is as wide as its control, which can be changed with `.choices .choices__list--dropdown { width: 500px; }`.
 
 ### resetScrollPosition
 

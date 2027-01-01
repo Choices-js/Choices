@@ -244,6 +244,15 @@ test.describe('Choices - popover dropdown', () => {
     await expectAttached(control, dropdown, 'below');
   });
 
+  test('can have a custom width', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.addStyleTag({ content: '.choices .choices__list--dropdown { width: 500px; }' });
+    const { control, dropdown } = parts(page, 'multiple');
+    await control.click();
+    await expect(dropdown).toHaveCSS('width', '500px');
+    expect((await edges(dropdown)).left).toBeCloseTo((await edges(control)).left, 0);
+  });
+
   test('is cleaned up when destroyed while open', async ({ page }) => {
     await page.goto(testUrl);
     const errors: Error[] = [];

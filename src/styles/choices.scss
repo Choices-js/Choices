@@ -284,7 +284,7 @@ $choices-placeholder-opacity: 0.5 !default;
   display: none;
   z-index: var(--choices-z-index, #{$choices-z-index});
   position: absolute;
-  width: var(--choices-width, #{$choices-width});
+  width: var(--choices-control-width, var(--choices-width, #{$choices-width}));
   background-color: var(--choices-bg-color-dropdown, #{$choices-bg-color-dropdown});
   border: var(--choices-base-border, #{$choices-base-border}) var(--choices-keyline-color, #{$choices-keyline-color});
   top: 100%;

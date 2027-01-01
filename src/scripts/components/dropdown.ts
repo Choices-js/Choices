@@ -101,7 +101,7 @@ export default class Dropdown {
     const largestSpace = Math.max(spaceAbove, spaceBelow, 0);
 
     this.element.style.left = `${control.left}px`;
-    this.element.style.width = `${control.width}px`;
+    this.element.style.setProperty('--choices-control-width', `${control.width}px`);
     this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace);
 
     const isOpening = this._frame === null;
