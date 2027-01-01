@@ -86,6 +86,26 @@ test.describe('Choices - popover dropdown', () => {
     await expectAttached(control, dropdown, 'below');
   });
 
+  test('closes if the control is scrolled out of sight', async ({ page }) => {
+    await page.goto(testUrl);
+    const { control, dropdown } = parts(page, 'scroller');
+    await control.click();
+    await expectAttached(control, dropdown, 'below');
+    await page.getByTestId('scroller').evaluate((element) => element.scrollTo(0, 300));
+    await expect(dropdown).toBeHidden();
+    await expect(control).not.toHaveClass(/is-open/);
+  });
+
+  test('stays open if it is opened while the control is out of sight', async ({ page }) => {
+    await page.goto(testUrl);
+    const { control, dropdown } = parts(page, 'bottom');
+    await page.evaluate(() => (window as any).instances.bottom.showDropdown(true));
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(dropdown).toBeVisible();
+    await expect(control).toBeInViewport();
+    await expectAttached(control, dropdown, 'above');
+  });
+
   test('follows the control when a container in a shadow root scrolls', async ({ page }) => {
     await page.goto(testUrl);
     const { control, dropdown } = parts(page, 'shadow');

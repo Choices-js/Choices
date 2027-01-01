@@ -2379,6 +2379,9 @@ class Choices {
       type: elementType,
       anchor: config.dropdownPopover ? this.containerOuter.element : null,
       input: isSelectOneElement ? null : this.input.element,
+      onAnchorLeave: (): void => {
+        this.hideDropdown();
+      },
     });
   }
 

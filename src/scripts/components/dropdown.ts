@@ -17,6 +17,10 @@ export default class Dropdown {
 
   _isFlipped: boolean = false;
 
+  _onAnchorLeave: () => void;
+
+  _visibility: IntersectionObserver | null = null;
+
   _frame: number | null = null;
 
   _layout: string = '';
@@ -27,18 +31,21 @@ export default class Dropdown {
     classNames,
     anchor = null,
     input = null,
+    onAnchorLeave = (): void => {},
   }: {
     element: HTMLElement;
     type: PassedElementType;
     classNames: ClassNames;
     anchor?: HTMLElement | null;
     input?: HTMLElement | null;
+    onAnchorLeave?: () => void;
   }) {
     this.element = element;
     this.classNames = classNames;
     this.type = type;
     this.isActive = false;
     this._input = input;
+    this._onAnchorLeave = onAnchorLeave;
 
     if (anchor && typeof element.showPopover === 'function') {
       element.setAttribute('popover', 'manual');
@@ -60,6 +67,7 @@ export default class Dropdown {
       this.element.showPopover();
       this.place(false);
       this._follow();
+      this._watchVisibility();
     }
 
     return this;
@@ -76,6 +84,7 @@ export default class Dropdown {
     this.isActive = false;
 
     if (this._frame !== null) {
+      this._visibility!.disconnect();
       cancelAnimationFrame(this._frame);
       this._frame = null;
       removeClassesFromElement(this._anchor!, this.classNames.flippedState);
@@ -133,6 +142,18 @@ export default class Dropdown {
       this.place();
     }
     this._frame = requestAnimationFrame(() => this._follow());
+  }
+
+  _watchVisibility(): void {
+    let wasVisible = false;
+    this._visibility = new IntersectionObserver((entries) => {
+      const isVisible = entries[entries.length - 1].isIntersecting;
+      if (wasVisible && !isVisible) {
+        this._onAnchorLeave();
+      }
+      wasVisible = isVisible;
+    });
+    this._visibility.observe(this._anchor!);
   }
 
   _getInputTop(originTop: number): number | undefined {

@@ -183,6 +183,16 @@ describe('components/dropdown', () => {
       beforeEach(() => {
         choicesElement.showPopover = vi.fn();
         choicesElement.hidePopover = vi.fn();
+        vi.stubGlobal(
+          'IntersectionObserver',
+          vi.fn(
+            class {
+              observe = vi.fn();
+
+              disconnect = vi.fn();
+            },
+          ),
+        );
         vi.stubGlobal('visualViewport', { offsetTop: 0, height: 600 });
       });
 
