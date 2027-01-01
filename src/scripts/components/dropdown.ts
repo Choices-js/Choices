@@ -78,6 +78,7 @@ export default class Dropdown {
     if (this._frame !== null) {
       cancelAnimationFrame(this._frame);
       this._frame = null;
+      removeClassesFromElement(this._anchor!, this.classNames.flippedState);
       this.element.hidePopover();
     }
 
@@ -147,6 +148,8 @@ export default class Dropdown {
 
   _attach(edge: number, isAbove: boolean, maxHeight: number): void {
     const { style } = this.element;
+    const updateClasses = isAbove ? addClassesToElement : removeClassesFromElement;
+    updateClasses(this._anchor!, this.classNames.flippedState);
 
     style.top = `${edge}px`;
     style.maxHeight = `${maxHeight}px`;

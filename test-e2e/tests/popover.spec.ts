@@ -204,8 +204,10 @@ test.describe('Choices - popover dropdown', () => {
       ),
     );
     await expectAttached(control, dropdown, 'above');
+    await expect(control).toHaveClass(/is-flipped/);
     await choices.last().click();
     await expect(control.locator('.choices__list--single')).toContainText('Added 19');
+    await expect(control).not.toHaveClass(/is-flipped/);
   });
 
   test('moves above the control if it can not be reached with the position bottom', async ({ page }) => {
