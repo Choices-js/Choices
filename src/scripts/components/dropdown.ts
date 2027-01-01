@@ -17,7 +17,9 @@ export default class Dropdown {
 
   _isFlipped: boolean = false;
 
-  _listeners: AbortController | null = null;
+  _frame: number | null = null;
+
+  _layout: string = '';
 
   constructor({
     element,
@@ -41,7 +43,6 @@ export default class Dropdown {
     if (anchor && typeof element.showPopover === 'function') {
       element.setAttribute('popover', 'manual');
       this._anchor = anchor;
-      new ResizeObserver(() => this.place()).observe(anchor);
     }
   }
 
@@ -58,15 +59,7 @@ export default class Dropdown {
     if (this._anchor && this.element.isConnected) {
       this.element.showPopover();
       this.place(false);
-
-      this._listeners = new AbortController();
-      const options = { capture: true, passive: true, signal: this._listeners.signal };
-      const place = (): void => this.place();
-      window.addEventListener('scroll', place, options);
-      // scroll events do not leave a shadow root
-      this._anchor.getRootNode().addEventListener('scroll', place, options);
-      window.visualViewport!.addEventListener('resize', place, options);
-      window.visualViewport!.addEventListener('scroll', place, options);
+      this._follow();
     }
 
     return this;
@@ -82,9 +75,9 @@ export default class Dropdown {
     }
     this.isActive = false;
 
-    if (this._listeners) {
-      this._listeners.abort();
-      this._listeners = null;
+    if (this._frame !== null) {
+      cancelAnimationFrame(this._frame);
+      this._frame = null;
       this.element.hidePopover();
     }
 
@@ -110,7 +103,7 @@ export default class Dropdown {
     this.element.style.width = `${control.width}px`;
     this._attach(isFlipped ? control.top : control.bottom, isFlipped, largestSpace);
 
-    const isOpening = !this._listeners;
+    const isOpening = this._frame === null;
     if (isOpening) {
       return;
     }
@@ -128,6 +121,17 @@ export default class Dropdown {
       const isAbove = spaceAbove > spaceBelow;
       this._attach(isAbove ? control.top : control.bottom, isAbove, largestSpace);
     }
+  }
+
+  _follow(): void {
+    const { left, top, width, height } = this._anchor!.getBoundingClientRect();
+    const viewport = window.visualViewport!;
+    const layout = [left, top, width, height, viewport.offsetTop, viewport.height].join();
+    if (layout !== this._layout) {
+      this._layout = layout;
+      this.place();
+    }
+    this._frame = requestAnimationFrame(() => this._follow());
   }
 
   _getInputTop(originTop: number): number | undefined {

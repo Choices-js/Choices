@@ -183,15 +183,7 @@ describe('components/dropdown', () => {
       beforeEach(() => {
         choicesElement.showPopover = vi.fn();
         choicesElement.hidePopover = vi.fn();
-        vi.stubGlobal(
-          'ResizeObserver',
-          vi.fn(
-            class {
-              observe = vi.fn();
-            },
-          ),
-        );
-        vi.stubGlobal('visualViewport', Object.assign(new EventTarget(), { offsetTop: 0, height: 600 }));
+        vi.stubGlobal('visualViewport', { offsetTop: 0, height: 600 });
       });
 
       afterEach(() => {

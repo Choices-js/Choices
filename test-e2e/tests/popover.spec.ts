@@ -109,6 +109,18 @@ test.describe('Choices - popover dropdown', () => {
     await expectAttached(control, dropdown, 'below');
   });
 
+  test('follows the control when the layout changes', async ({ page }) => {
+    await page.goto(testUrl);
+    const { control, dropdown } = parts(page, 'multiple');
+    await control.click();
+    const { top } = await edges(control);
+    await page.evaluate(() => {
+      document.body.style.paddingTop = '100px';
+    });
+    expect((await edges(control)).top).toBeCloseTo(top + 80, 0);
+    await expectAttached(control, dropdown, 'below');
+  });
+
   test('flips above the control, and stays attached when filtered', async ({ page }) => {
     await page.goto(testUrl);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
