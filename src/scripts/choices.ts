@@ -1085,17 +1085,7 @@ class Choices {
 
       // If we have grouped options
       if (activeGroups.length && !isSearching) {
-        if (config.shouldSort) {
-          activeGroups.sort(config.sorter);
-        }
-        // render Choices without group first, regardless of sort, otherwise they won't be distinguishable
-        // from the last group
-        renderChoices(
-          activeChoices.filter((choice) => !choice.placeholder && !choice.hidden && !choice.group),
-          false,
-        );
-
-        activeGroups.forEach((group) => {
+        const renderGroup = (group: GroupFull): void => {
           const groupChoices = renderableChoices(group.choices);
           if (groupChoices.length) {
             if (group.label) {
@@ -1106,7 +1096,34 @@ class Choices {
             }
             renderChoices(groupChoices, true);
           }
-        });
+        };
+
+        if (config.shouldSort) {
+          activeGroups.sort(config.sorter);
+          renderChoices(
+            activeChoices.filter((choice) => !choice.placeholder && !choice.hidden && !choice.group),
+            false,
+          );
+          activeGroups.forEach(renderGroup);
+        } else {
+          // Walk the original choice order, rendering each active group at its first option.
+          const groups = new Set(activeGroups);
+          const ungrouped: ChoiceFull[] = [];
+          let count = 0;
+          activeChoices.forEach((choice) => {
+            if (choice.group) {
+              if (groups.delete(choice.group)) {
+                renderChoices(ungrouped, false);
+                ungrouped.length = 0;
+                renderGroup(choice.group);
+              }
+            } else if (!choice.placeholder && !choice.hidden && (renderLimit <= 0 || count < renderLimit)) {
+              ungrouped.push(choice);
+              count++;
+            }
+          });
+          renderChoices(ungrouped, false);
+        }
       } else {
         renderChoices(renderableChoices(activeChoices), false);
       }

@@ -325,6 +325,11 @@ $choices-placeholder-opacity: 0.5 !default;
       text-align: right;
     }
   }
+
+  // Separate a trailing ungrouped choice from the preceding group, except in flat search results.
+  [data-group] ~ [data-group-id] + [data-choice]:not([data-group-id]) {
+    border-top: 1px solid color-mix(in srgb, var(--choices-keyline-color, #{$choices-keyline-color}) 90%, var(--choices-lighten, white));
+  }
   .#{$choices-selector}__item--selectable {
     &.is-highlighted[data-select-text] {
       @media (min-width: 640px) {
