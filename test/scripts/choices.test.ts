@@ -2632,6 +2632,36 @@ describe('choices', () => {
     });
   });
 
+  describe('mixed options and optgroups', () => {
+    const build = (config: Partial<Options>): (string | undefined)[] => {
+      document.body.innerHTML = `<select id="mixed">
+        <option>3</option>
+        <optgroup label="B"><option>4</option><option>5</option></optgroup>
+        <option>1</option>
+        <optgroup label="A"><option>6</option></optgroup>
+        <option>2</option>
+      </select>`;
+      instance = new Choices('#mixed', { allowHTML: false, ...config });
+
+      return Array.from(
+        instance.choiceList.element.querySelectorAll<HTMLElement>('[data-choice]'),
+        (el) => el.dataset.value,
+      );
+    };
+
+    it('keeps ungrouped options before, between and after groups when sorting is disabled', () => {
+      expect(build({ shouldSort: false })).to.deep.equal(['3', '4', '5', '1', '6', '2']);
+    });
+
+    it('limits ungrouped options across groups when sorting is disabled', () => {
+      expect(build({ shouldSort: false, renderChoiceLimit: 2 })).to.deep.equal(['3', '4', '5', '1', '6']);
+    });
+
+    it('still sorts ungrouped options first by default', () => {
+      expect(build({})).to.deep.equal(['1', '2', '3', '6', '4', '5']);
+    });
+  });
+
   describe('selected option inside an optgroup', () => {
     const build = (html: string): HTMLSelectElement => {
       document.body.innerHTML = `<select id="grouped">${html}</select>`;
