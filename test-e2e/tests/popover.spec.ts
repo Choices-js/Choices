@@ -209,6 +209,27 @@ test.describe('Choices - popover dropdown', () => {
     await expect(control.locator('.choices__list--single')).toContainText('Choice 12');
   });
 
+  test('stays attached if the browser measures and positions from different origins', async ({ page }) => {
+    await page.goto(testUrl);
+    await page.evaluate(() => {
+      const offset = 200;
+      const measure = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function getBoundingClientRect(): DOMRect {
+        const { left, top, width, height } = measure.call(this);
+
+        return new DOMRect(left, top - offset, width, height);
+      };
+      Object.defineProperty(window.visualViewport, 'offsetTop', { value: offset });
+      Object.defineProperty(window.visualViewport, 'height', { value: window.innerHeight - offset });
+      document.body.style.paddingTop = `${offset}px`;
+    });
+    const { control, dropdown, choices } = parts(page, 'multiple');
+    await control.click();
+    await expectAttached(control, dropdown, 'below');
+    await choices.first().click();
+    await expectAttached(control, dropdown, 'below');
+  });
+
   test('is cleaned up when destroyed while open', async ({ page }) => {
     await page.goto(testUrl);
     const errors: Error[] = [];

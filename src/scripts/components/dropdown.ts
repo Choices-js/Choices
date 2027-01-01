@@ -97,7 +97,9 @@ export default class Dropdown {
     }
     this._isFlipped = isFlipped;
 
-    const control = this._anchor.getBoundingClientRect();
+    const origin = this._getOrigin();
+    const anchor = this._anchor.getBoundingClientRect();
+    const control = new DOMRect(anchor.left - origin.left, anchor.top - origin.top, anchor.width, anchor.height);
     const viewport = window.visualViewport!;
     const viewportBottom = viewport.offsetTop + viewport.height;
     const spaceAbove = control.top - viewport.offsetTop;
@@ -117,7 +119,7 @@ export default class Dropdown {
     const isCutOff = dropdownHeight > largestSpace - 1;
     const isControlTooTall = control.height > largestSpace;
     const fitsOnSide = dropdownHeight <= (isFlipped ? spaceAbove : spaceBelow);
-    const inputEdge = Math.min(this._getInputTop() ?? control.bottom, viewportBottom - 1);
+    const inputEdge = Math.min(this._getInputTop(origin.top) ?? control.bottom, viewportBottom - 1);
     const spaceAboveInput = inputEdge - viewport.offsetTop;
 
     if (isCutOff && isControlTooTall && spaceAboveInput > largestSpace) {
@@ -128,8 +130,15 @@ export default class Dropdown {
     }
   }
 
-  _getInputTop(): number | undefined {
-    return this._input?.isConnected ? this._input.getBoundingClientRect().top : undefined;
+  _getInputTop(originTop: number): number | undefined {
+    return this._input?.isConnected ? this._input.getBoundingClientRect().top - originTop : undefined;
+  }
+
+  // Safari on iOS measures and positions from different origins while the keyboard is open
+  _getOrigin(): DOMRect {
+    Object.assign(this.element.style, { top: '0', left: '0', marginTop: '0', transform: '' });
+
+    return this.element.getBoundingClientRect();
   }
 
   _attach(edge: number, isAbove: boolean, maxHeight: number): void {
