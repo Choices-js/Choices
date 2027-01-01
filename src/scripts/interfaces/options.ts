@@ -291,7 +291,7 @@ export interface Options {
   /**
    * What divides each value. The default delimiter separates each value with a comma: `"Value 1, Value 2, Value 3"`.
    *
-   * **Input types affected:** text
+   * **Input types affected:** text, select-multiple
    *
    * @default ','
    */
