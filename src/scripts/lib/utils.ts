@@ -73,6 +73,17 @@ export const sanitise = <T>(value: T | StringUntrusted | StringPreEscaped | stri
     .replace(/"/g, '&quot;');
 };
 
+/**
+ * Reverses sanitise(), for text which is set as an attribute and so is not parsed as HTML
+ */
+export const unsanitise = (value: string): string =>
+  value
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
 export const strToEl = ((): ((str: string) => Element) => {
   if (!canUseDom) {
     // @ts-expect-error Do not run strToEl in non-browser environment
