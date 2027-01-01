@@ -17,6 +17,7 @@ import {
   addClassesToElement,
   removeClassesFromElement,
   getChoiceForOutput,
+  unsanitise,
 } from './lib/utils';
 import { NoticeType, NoticeTypes, TemplateOptions, Templates as TemplatesInterface } from './interfaces/templates';
 import { StringUntrusted } from './interfaces/string-untrusted';
@@ -195,7 +196,7 @@ const templates: TemplatesInterface = {
 
       const REMOVE_ITEM_LABEL = resolveNoticeFunction(removeItemLabelText, choice.value, eventChoice);
       if (REMOVE_ITEM_LABEL) {
-        removeButton.setAttribute('aria-label', REMOVE_ITEM_LABEL);
+        removeButton.setAttribute('aria-label', unsanitise(REMOVE_ITEM_LABEL));
       }
       removeButton.dataset.button = '';
       if (removeItemButtonAlignLeft) {
