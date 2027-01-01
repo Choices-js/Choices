@@ -856,6 +856,11 @@ class Choices {
       const wasSearching = this._isSearching;
       const searchValue = this.input.value;
 
+      // The query will be restored; do not report the temporary store reset as an ended search.
+      if (wasSearching && searchValue.trim().length > 0) {
+        this._isSearching = false;
+        this._currentValue = '';
+      }
       this.clearStore(false);
 
       const updateChoice = (choice: ChoiceFull): void => {
