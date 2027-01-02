@@ -410,6 +410,8 @@ class Choices {
       this._removeEventListeners();
       this.input.disable();
       this.containerOuter.disable();
+      this.containerOuter.removeFocusState();
+      this.hideDropdown(true);
     }
 
     return this;
