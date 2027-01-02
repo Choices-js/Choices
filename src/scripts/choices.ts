@@ -1005,20 +1005,21 @@ class Choices {
   }
 
   _renderChoices(): void {
-    if (!this._canAddItems()) {
-      return; // block rendering choices if the input limit is reached.
-    }
-
     const { config, _isSearching: isSearching } = this;
     const { activeGroups, activeChoices } = this._store;
 
     const renderLimit = isSearching ? config.searchResultLimit : config.renderChoiceLimit;
 
+    // selected items need a backing option even if the input limit is reached
     if (this._isSelectElement) {
       const backingOptions = activeChoices.filter((choice) => !choice.element);
       if (backingOptions.length) {
         (this.passedElement as WrappedSelect).addOptions(backingOptions);
       }
+    }
+
+    if (!this._canAddItems()) {
+      return; // block rendering choices if the input limit is reached.
     }
 
     const fragment = document.createDocumentFragment();
