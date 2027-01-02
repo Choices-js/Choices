@@ -178,6 +178,12 @@ describe('components/input', () => {
     it('sets isDisabled flag to false', () => {
       expect(instance.isDisabled).to.equal(true);
     });
+
+    it('sets isFocussed flag to false', () => {
+      instance.isFocussed = true;
+      instance.disable();
+      expect(instance.isFocussed).to.equal(false);
+    });
   });
 
   describe('focus', () => {

@@ -83,6 +83,7 @@ export default class Input {
     const el = this.element;
     el.setAttribute('disabled', '');
     this.isDisabled = true;
+    this.isFocussed = false;
   }
 
   focus(): void {

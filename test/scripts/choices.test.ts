@@ -702,6 +702,68 @@ describe('choices', () => {
         it('enables containerOuter', () => {
           expect(containerOuterDisableSpy).toHaveBeenCalled();
         });
+
+        it.each(['select-multiple', 'select-one', 'text'] as const)(
+          'resets input focus state and refocuses on click after disable/enable (%s)',
+          async (elementType) => {
+            const nextFrame = (): Promise<void> =>
+              new Promise((resolve) => {
+                requestAnimationFrame(() => resolve());
+              });
+
+            const otherButton = document.createElement('button');
+            let passedEl: HTMLSelectElement | HTMLInputElement;
+            if (elementType === 'text') {
+              passedEl = document.createElement('input');
+              passedEl.type = 'text';
+            } else {
+              passedEl = document.createElement('select');
+              passedEl.multiple = elementType === 'select-multiple';
+              const opt = document.createElement('option');
+              opt.value = 'one';
+              opt.text = 'One';
+              passedEl.appendChild(opt);
+            }
+            document.body.appendChild(passedEl);
+            document.body.appendChild(otherButton);
+
+            const choices = new Choices(passedEl, {
+              addItems: true,
+              addChoices: true,
+              searchEnabled: true,
+            });
+
+            try {
+              choices.input.element.focus();
+              choices.input._onFocus();
+              await nextFrame();
+              expect(choices.input.isFocussed).to.equal(true);
+
+              choices.disable();
+              await nextFrame();
+              expect(choices.input.isFocussed).to.equal(false);
+              expect(choices.containerOuter.element.classList.contains(choices.config.classNames.focusState)).to.equal(
+                false,
+              );
+              expect(choices.dropdown.isActive).to.equal(false);
+
+              otherButton.focus();
+              expect(document.activeElement).to.equal(otherButton);
+
+              choices.enable();
+              choices.containerOuter.element.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+              await nextFrame();
+
+              expect(document.activeElement).to.equal(choices.input.element);
+              expect(choices.input.isFocussed).to.equal(true);
+            } finally {
+              await nextFrame();
+              choices.destroy();
+              passedEl.remove();
+              otherButton.remove();
+            }
+          },
+        );
       });
     });
 
