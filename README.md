@@ -17,8 +17,6 @@ A vanilla, lightweight (~20kb gzipped 🎉), configurable select box/text input 
 
 ---
 
-### Interested in writing your own ES6 JavaScript plugins? Check out [ES6.io](https://es6.io/) for great tutorials! 💪🏼
-
 ### Sponsored by:
 
 <p align="center">
