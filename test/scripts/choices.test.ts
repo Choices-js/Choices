@@ -6,6 +6,7 @@ import Choices, {
   KeyCodeMap,
   InputChoice,
   InputGroup,
+  ClassNames,
   Options,
 } from '../../src';
 import { WrappedSelect, WrappedInput, Dropdown, Input } from '../../src/scripts/components/index';
@@ -79,6 +80,16 @@ describe('choices', () => {
             searchRenderSelectedChoices: true,
             ...config,
           });
+        });
+
+        it('merges partial classNames with the default classes', () => {
+          document.body.innerHTML = '<input data-choice type="text" />';
+          const overrides = { containerOuter: 'custom', input: ['custom-input', 'field'] };
+          const expected = { ...DEFAULT_CONFIG.classNames, ...overrides };
+
+          instance = new Choices('[data-choice]', { classNames: overrides });
+
+          expect(instance.config.classNames satisfies ClassNames).to.deep.equal(expected);
         });
 
         describe('passing the searchEnabled config option with a value of false', () => {
